@@ -7,6 +7,11 @@
 [ext_resource type="Texture2D" uid="uid://bnrad23rfs3mo" path="res://assets/main_menu/options.png" id="5_vtaks"]
 [ext_resource type="Texture2D" uid="uid://ci2uyvhqhantm" path="res://assets/main_menu/options_pressed.png" id="6_kvpfn"]
 [ext_resource type="Texture2D" uid="uid://brynoxu7f5x4m" path="res://assets/main_menu/options_hover.png" id="7_dinhu"]
+[ext_resource type="Texture2D" uid="uid://b75737ayjc1fb" path="res://assets/game (cafe)/Cafe (Main Area)/floor.png" id="8_kvpfn"]
+[ext_resource type="Texture2D" uid="uid://box3atlknqveo" path="res://assets/game (cafe)/Cafe (Main Area)/shelf.png" id="9_dinhu"]
+[ext_resource type="Script" uid="uid://b3ye7uvu6gpod" path="res://scenes/cheese_shelf.gd" id="9_kvuet"]
+[ext_resource type="Texture2D" uid="uid://but26l0y3t734" path="res://assets/game (cafe)/Cafe (Main Area)/counter.png" id="10_kvuet"]
+[ext_resource type="Texture2D" uid="uid://c8udnigvd735x" path="res://assets/game (cafe)/Cafe (Main Area)/cashier.png" id="11_trtic"]
 
 [node name="game" type="Node2D" unique_id=1119949611]
 script = ExtResource("1_lnu2h")
@@ -40,6 +45,35 @@ texture_pressed = ExtResource("6_kvpfn")
 texture_hover = ExtResource("7_dinhu")
 ignore_texture_size = true
 stretch_mode = 0
+
+[node name="floor" type="Sprite2D" parent="." unique_id=1113089948]
+position = Vector2(929.10895, 626.75)
+scale = Vector2(0.5554587, 0.344042)
+texture = ExtResource("8_kvpfn")
+
+[node name="shelf" type="Sprite2D" parent="." unique_id=274150193]
+position = Vector2(1072, 544.99994)
+scale = Vector2(0.46165645, 0.4616564)
+texture = ExtResource("9_dinhu")
+
+[node name="cheese_shelf" type="Control" parent="." unique_id=1329470478]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 606.0
+offset_top = 375.0
+offset_right = 1537.0
+offset_bottom = 714.0
+script = ExtResource("9_kvuet")
+
+[node name="counter" type="Sprite2D" parent="." unique_id=1304217956]
+position = Vector2(254, 607.0001)
+scale = Vector2(0.50140965, 0.5014096)
+texture = ExtResource("10_kvuet")
+
+[node name="cashier" type="Sprite2D" parent="." unique_id=261414527]
+position = Vector2(129, 413)
+scale = Vector2(0.5305677, 0.5305677)
+texture = ExtResource("11_trtic")
 
 [connection signal="pressed" from="button_manager/main_menu" to="." method="_on_main_menu_pressed"]
 [connection signal="pressed" from="button_manager/options" to="." method="_on_options_pressed"]

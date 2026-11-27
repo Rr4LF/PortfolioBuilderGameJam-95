@@ -7,7 +7,14 @@ var total_energy: int = 20
 
 ## Back button that leads back to main menu
 func _on_back_button_pressed() -> void:
+	print("back pressed")
 	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
+	
+## Saves the selected cheeses and starts the main cafe game
+func _on_confirm_pressed() -> void:
+	print("conifmr pressed")
+	CheeseInventory.set_stock(cheese_menu, selected_counts)
+	get_tree().change_scene_to_file("res://scenes/game.tscn")
 
 const CHEESE_CARD_SCENE = preload("res://scenes/cheese_card.tscn")
 const SELECTED_ROW_SCENE = preload("res://scenes/selected_row.tscn")
@@ -176,7 +183,7 @@ func _update_selected_list() -> void:
 			selected_list.add_child(new_row)
 			new_row.set_row_data(cheese_info, count)
 
-# sets a half second timer to hide scrollbar
+## Sets a half second timer to hide scrollbar
 func _setup_auto_hide_scrollbar() -> void:
 	v_scrollbar = card_scroll_container.get_v_scroll_bar()
 	v_scrollbar.modulate.a = 0.0
@@ -190,7 +197,7 @@ func _setup_auto_hide_scrollbar() -> void:
 	v_scrollbar.value_changed.connect(_on_scrolling)
 	card_scroll_container.scroll_started.connect(_on_scrolling)
 
-# shows scrollbar while scrolling
+## Has scrollbarb show while scrolling
 func _on_scrolling(_value: float = 0.0) -> void:
 	if fade_tween:
 		fade_tween.kill()
@@ -198,12 +205,12 @@ func _on_scrolling(_value: float = 0.0) -> void:
 	v_scrollbar.modulate.a = 1.0
 	hide_timer.start()
 
-# scrollbar fades out if not scrolling
+## Has scrollbar fade out if not scrolling
 func _on_hide_timer_timeout() -> void:
 	fade_tween = create_tween()
 	fade_tween.tween_property(v_scrollbar, "modulate:a", 0.0, 0.7)
 
-# smooth scrolling (will fix comments once reread/revised)
+## Implements smoother scrolling for cheese selection
 func _on_scroll_gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed:
 		var dir := int(event.button_index == MOUSE_BUTTON_WHEEL_DOWN) - int(event.button_index == MOUSE_BUTTON_WHEEL_UP)
