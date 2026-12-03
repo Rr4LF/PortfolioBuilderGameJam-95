@@ -25,15 +25,39 @@ const SAMPLE_CHEESES: Array[String] = [
 	"Swiss Cheese"
 ]
 
+## Shortest wait, in seconds, before the next customer arrives.
+@export var min_customer_wait: float = 1.0
+## Longest wait, in seconds, before the next customer arrives.
+@export var max_customer_wait: float = 10.0
+## How long the open door stays visible, in seconds.
+@export var door_open_time: float = 1.0
+## How long the customer takes to walk in. Walk plus bounce should stay at 2 seconds or less.
+@export var walk_time: float = 1.5
+## How long the bounce at the end of the walk lasts.
+@export var bounce_time: float = 0.4
+## How far behind its final spot the customer starts walking from.
+@export var walk_start_offset: Vector2 = Vector2(0, -150)
+## How small the customer starts, 0.85 = 85% of the final size.
+@export var zoom_start: float = 0.85
+
 ## Container for the cafe room.
 @onready var room: Node2D = get_node_or_null("room")
+
+## Door sprites, found anywhere under this scene by name.
+@onready var door_opened: Sprite2D = find_child("door_opened", true, false) as Sprite2D
+@onready var door_closed: Sprite2D = find_child("door_closed", true, false) as Sprite2D
 
 var _customer_scene: PackedScene
 var _special_portraits: Array[Dictionary] = []
 var _money: int = 0
 
+# Waits between customers
+var _customer_timer: Timer
+# Closes the door again after door_open_time
+var _door_timer: Timer
 
-## Sets up inventory and loads the customer scene and portraits.
+
+## Sets up inventory, timers, and loads the customer scene and portraits.
 func _ready() -> void:
 	if CheeseInventory.stock.is_empty():
 		var demo_menu: Array[Dictionary] = [
@@ -51,7 +75,56 @@ func _ready() -> void:
 		push_error("Could not find customer scene at: " + CUSTOMER_SCENE_PATH)
 		return
 
-	spawn_customer(false)
+	_setup_timers()
+	_set_door(false)
+	_schedule_next_customer() # First customer also waits a random time
+
+
+## Creates the timers for customer arrivals and the open door.
+func _setup_timers() -> void:
+	_customer_timer = Timer.new()
+	_customer_timer.one_shot = true
+	_customer_timer.timeout.connect(_on_customer_timer_timeout)
+	add_child(_customer_timer)
+
+	_door_timer = Timer.new()
+	_door_timer.one_shot = true
+	_door_timer.wait_time = door_open_time
+	_door_timer.timeout.connect(_on_door_timer_timeout)
+	add_child(_door_timer)
+
+
+## Random value, wait duration before the next customer arrives.
+func _schedule_next_customer() -> void:
+	var shortest := minf(min_customer_wait, max_customer_wait)
+	var longest := maxf(min_customer_wait, max_customer_wait)
+	_customer_timer.start(randf_range(shortest, longest))
+
+
+## Spawns the next customer, then waits (for like 1 sec minimum).
+func _on_customer_timer_timeout() -> void:
+	var make_special := randf() < 1
+	spawn_customer(make_special)
+	_schedule_next_customer()
+
+
+## Shows the open door or the closed door.
+func _set_door(opened: bool) -> void:
+	if door_opened:
+		door_opened.visible = opened
+	if door_closed:
+		door_closed.visible = not opened
+
+
+## Opens the door. Restarts the timer if it is already open.
+func _open_door() -> void:
+	_set_door(true)
+	_door_timer.start()
+
+
+## Closes the door after it has been open long enough.
+func _on_door_timer_timeout() -> void:
+	_set_door(false)
 
 
 ## Loads special customer portraits from the assets folder.
@@ -90,28 +163,23 @@ func _format_special_name(file_name: String) -> String:
 	return " ".join(words) if not words.is_empty() else "Special Customer"
 
 
-## Spawns a customer when Space is pressed.
-func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_SPACE:
-			var make_special := randf() < 0.4
-			spawn_customer(make_special)
-
-
 ## Creates and sets up a regular or special customer.
 func spawn_customer(special: bool = false) -> void:
+	# Doesn't spawn if a customer already exists in the scene
+	if not get_tree().get_nodes_in_group("customers").is_empty():
+		return
 	
 	if _customer_scene == null:
 		return
 
-	var customer := _customer_scene.instantiate()
+	var customer := _customer_scene.instantiate() as Node2D
 	var parent_node: Node = room if room != null else self
 
 	customer.visible = true
 	customer.z_index = 2
 	customer.position = Vector2(-900, -1000)
 	parent_node.add_child(customer)
-	
+
 	var parent_scale: Vector2 = parent_node.get_global_transform().get_scale().abs()
 	parent_scale = Vector2(maxf(parent_scale.x, 0.001), maxf(parent_scale.y, 0.001))
 	customer.scale = customer.scale / parent_scale
@@ -134,6 +202,45 @@ func spawn_customer(special: bool = false) -> void:
 		customer.customer_served.connect(_on_customer_served)
 	if customer.has_signal("customer_left"):
 		customer.customer_left.connect(_on_customer_left)
+
+	_open_door()
+	_play_entrance(customer)
+
+
+## Customer fades in, zooms up and walks forward, then does a small bounce.
+func _play_entrance(customer: Node2D) -> void:
+	var final_position: Vector2 = customer.position
+	var final_scale: Vector2 = customer.scale
+
+	# Start further back, smaller and invisible
+	customer.position = final_position + Vector2(-100.0, 0.0)
+	customer.scale = final_scale * zoom_start
+	customer.modulate.a = 0.0
+
+	var tween := customer.create_tween()
+
+	# Walk forward. Zoom. Fade in.
+	tween.set_parallel(true)
+	tween.tween_property(customer, "position", final_position, walk_time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tween.tween_property(customer, "scale", final_scale, walk_time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tween.tween_property(customer, "modulate:a", 1.0, walk_time * 0.5)
+	
+	# Hopping bouncing effect (0.3s inetrval)
+	var bounce_height := 20.0 # Pixels to hop upward
+	var single_bounce_time := 0.3
+	var bounce_count := walk_time / single_bounce_time
+	
+	tween.tween_method(
+		func(progress: float):
+			# abs(sin(...)) creates a smooth upward arc (0 -> 1 -> 0) for every hop
+			var hop_offset = abs(sin(progress * PI * bounce_count)) * bounce_height
+			customer.position.y -= hop_offset,
+		0.0, 1.0, walk_time
+	)
+	
+	# Small squash, then settle back to normal
+	#tween.chain().tween_property(customer, "scale", final_scale * Vector2(1.06, 0.94), bounce_time * 0.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	#tween.chain().tween_property(customer, "scale", final_scale, bounce_time * 0.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 ## Adds a customer's payout to the total and logs the sale.
