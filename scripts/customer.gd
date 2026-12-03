@@ -19,6 +19,7 @@ const DEFAULT_TEXTURE: Texture2D = preload("res://assets/customers/random_custom
 @export var favorite_multiplier: float = 1.75
 @export var misorder_multiplier: float = 0.5
 
+# vv May replace with a visual indicator rather than a timer
 @export_group("Patience & Timing")
 @export var patience_duration: float = 18.0
 @export var exit_delay: float = 1.2
@@ -172,6 +173,7 @@ func _refresh_ui() -> void:
 		order_label.text = "Wants: %s" % desired_cheese
 
 
+## Other movement settings for customer found in game.gd (check code for spawning)
 ## Fades out and removes the customer.
 func _leave_after_delay() -> void:
 	var tween := create_tween()
