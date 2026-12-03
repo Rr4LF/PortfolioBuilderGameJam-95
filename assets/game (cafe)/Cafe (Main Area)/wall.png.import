@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bgj7xhk8bkktf"
-path="res://.godot/imported/door.png-cdb00b923a334bbae992eb3da2dd9701.ctex"
+uid="uid://coiep0heytqcu"
+path="res://.godot/imported/wall.png-4e052c2603a23b9d2f312171cc6e69d9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/game (cafe)/Cafe (Main Area)/door.png"
-dest_files=["res://.godot/imported/door.png-cdb00b923a334bbae992eb3da2dd9701.ctex"]
+source_file="res://assets/game (cafe)/Cafe (Main Area)/wall.png"
+dest_files=["res://.godot/imported/wall.png-4e052c2603a23b9d2f312171cc6e69d9.ctex"]
 
 [params]
 

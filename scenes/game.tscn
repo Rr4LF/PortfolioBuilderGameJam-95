@@ -11,17 +11,25 @@
 [ext_resource type="Texture2D" uid="uid://box3atlknqveo" path="res://assets/game (cafe)/Cafe (Main Area)/shelf.png" id="9_dinhu"]
 [ext_resource type="Script" uid="uid://b3ye7uvu6gpod" path="res://scenes/cheese_shelf.gd" id="9_kvuet"]
 [ext_resource type="Script" uid="uid://c8jgtunyavwuf" path="res://scenes/room.gd" id="9_trtic"]
+[ext_resource type="Texture2D" uid="uid://4cr7q1t4sjkt" path="res://assets/game (cafe)/Cafe (Main Area)/bg.png" id="10_ca42v"]
 [ext_resource type="Texture2D" uid="uid://but26l0y3t734" path="res://assets/game (cafe)/Cafe (Main Area)/counter.png" id="10_kvuet"]
+[ext_resource type="Texture2D" uid="uid://dtrknbjx4fiwv" path="res://assets/game (cafe)/Cafe (Main Area)/bg2.png" id="10_ssvqc"]
+[ext_resource type="Texture2D" uid="uid://bgj7xhk8bkktf" path="res://assets/game (cafe)/Cafe (Main Area)/door_closed.png" id="10_trtic"]
+[ext_resource type="Texture2D" uid="uid://b1yhhsucmyn3j" path="res://assets/game (cafe)/Cafe (Main Area)/window.png" id="11_rysoc"]
 [ext_resource type="Texture2D" uid="uid://c8udnigvd735x" path="res://assets/game (cafe)/Cafe (Main Area)/cashier.png" id="11_trtic"]
+[ext_resource type="Texture2D" uid="uid://coiep0heytqcu" path="res://assets/game (cafe)/Cafe (Main Area)/wall.png" id="12_ssvqc"]
+[ext_resource type="Texture2D" uid="uid://2gjik5oak8wb" path="res://assets/game (cafe)/Cafe (Main Area)/door_opened.png" id="15_264po"]
 
 [node name="game" type="Node2D" unique_id=1119949611]
 script = ExtResource("1_lnu2h")
 
 [node name="button_manager" type="Control" parent="." unique_id=1508622590]
+z_index = 50
 layout_mode = 3
 anchors_preset = 0
 offset_right = 40.0
 offset_bottom = 40.0
+metadata/_edit_use_anchors_ = true
 
 [node name="main_menu" type="TextureButton" parent="button_manager" unique_id=625454958]
 layout_mode = 0
@@ -34,6 +42,7 @@ texture_pressed = ExtResource("3_gee14")
 texture_hover = ExtResource("4_0tnpc")
 ignore_texture_size = true
 stretch_mode = 0
+metadata/_edit_use_anchors_ = true
 
 [node name="options" type="TextureButton" parent="button_manager" unique_id=107981320]
 layout_mode = 0
@@ -46,17 +55,49 @@ texture_pressed = ExtResource("6_kvpfn")
 texture_hover = ExtResource("7_dinhu")
 ignore_texture_size = true
 stretch_mode = 0
+metadata/_edit_use_anchors_ = true
 
 [node name="room" type="Sprite2D" parent="." unique_id=1113089948]
 position = Vector2(929.10895, 626.75)
 scale = Vector2(0.5554587, 0.344042)
-texture = ExtResource("8_kvpfn")
+texture = ExtResource("10_ca42v")
 script = ExtResource("9_trtic")
 
-[node name="floor" type="Sprite2D" parent="room" unique_id=476111151]
-position = Vector2(7.0049834, -57.405846)
-scale = Vector2(1.0022365, 1.1477082)
+[node name="bg1" type="Sprite2D" parent="room" unique_id=919040455]
+position = Vector2(-122.61757, -686.6895)
+scale = Vector2(3.3643363, 5.4272075)
+texture = ExtResource("10_ca42v")
+
+[node name="bg2" type="Sprite2D" parent="room/bg1" unique_id=2085314809]
+position = Vector2(62.09198, 28.558395)
+scale = Vector2(0.54320365, 0.46071702)
+texture = ExtResource("10_ssvqc")
+
+[node name="window" type="Sprite2D" parent="room/bg1" unique_id=1955706865]
+self_modulate = Color(1, 0.9607843, 0.9098039, 0.6156863)
+position = Vector2(116.69983, -65.96488)
+scale = Vector2(0.39429113, 0.37699163)
+texture = ExtResource("11_rysoc")
+
+[node name="wall" type="Sprite2D" parent="room/bg1" unique_id=1456353230]
+position = Vector2(-9.944458, -79.08467)
+scale = Vector2(0.34248632, 0.33601794)
+texture = ExtResource("12_ssvqc")
+
+[node name="floor" type="Sprite2D" parent="room/bg1" unique_id=476111151]
+position = Vector2(-9.944397, 134.00464)
+scale = Vector2(0.27005205, 0.1927615)
 texture = ExtResource("8_kvpfn")
+
+[node name="door_closed" type="Sprite2D" parent="room" unique_id=1610421072]
+position = Vector2(-1101.9882, -1041.8025)
+scale = Vector2(0.8880472, 1.3977792)
+texture = ExtResource("10_trtic")
+
+[node name="door_opened" type="Sprite2D" parent="room" unique_id=49012495]
+position = Vector2(-1077.234, -963.20874)
+scale = Vector2(1.0718786, 1.8267654)
+texture = ExtResource("15_264po")
 
 [node name="cashier" type="Sprite2D" parent="room" unique_id=261414527]
 z_index = 3
@@ -65,6 +106,7 @@ scale = Vector2(0.9551884, 1.5421597)
 texture = ExtResource("11_trtic")
 
 [node name="shelf" type="Sprite2D" parent="room" unique_id=274150193]
+self_modulate = Color(0.9411765, 0.9647059, 0.9490196, 1)
 z_index = 3
 position = Vector2(257.24866, -237.61658)
 scale = Vector2(0.8311265, 1.3418607)
@@ -73,9 +115,10 @@ texture = ExtResource("9_dinhu")
 [node name="cheese_shelf" type="Control" parent="room" unique_id=1329470478]
 z_index = 3
 layout_mode = 3
-anchor_top = -0.66078115
-anchor_right = 0.333
-anchor_bottom = -0.66078115
+anchor_left = 0.018753307
+anchor_top = -0.747547
+anchor_right = 1.1776409
+anchor_bottom = -0.82929575
 offset_left = -588.8988
 offset_top = -238.77887
 offset_right = -50.54309
