@@ -101,20 +101,20 @@ func _unhandled_input(event: InputEvent) -> void:
 ## Creates and sets up a regular or special customer.
 func spawn_customer(special: bool = false) -> void:
 	
-	var customer := _customer_scene.instantiate()
-	customer.visible = true
-	customer.z_index = 100
-	customer.position = get_viewport_rect().get_center()
-	add_child(customer)
 	if _customer_scene == null:
 		return
 
+	var customer := _customer_scene.instantiate()
 	var parent_node: Node = room if room != null else self
 
 	customer.visible = true
-	customer.z_index = 50
-	customer.position = Vector2(300, 350)
+	customer.z_index = 2
+	customer.position = Vector2(-900, -1000)
 	parent_node.add_child(customer)
+	
+	var parent_scale: Vector2 = parent_node.get_global_transform().get_scale().abs()
+	parent_scale = Vector2(maxf(parent_scale.x, 0.001), maxf(parent_scale.y, 0.001))
+	customer.scale = customer.scale / parent_scale
 
 	if customer.has_method("setup"):
 		if special:

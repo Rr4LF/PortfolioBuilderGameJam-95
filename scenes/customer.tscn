@@ -6,7 +6,6 @@
 [ext_resource type="Script" uid="uid://b5tqlo30c6k2b" path="res://scripts/ui_drop_zone.gd" id="4_qj8gj"]
 
 [node name="customer" type="Node2D" unique_id=650158550]
-position = Vector2(388, 128)
 script = ExtResource("1_rjbu2")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1607169308]
@@ -44,12 +43,14 @@ theme_override_fonts/font = ExtResource("3_846g6")
 metadata/_edit_use_anchors_ = true
 
 [node name="ui_drop_zone" type="Control" parent="." unique_id=329684606]
-custom_maximum_size = Vector2(0, 0)
 layout_mode = 3
 anchors_preset = 0
-offset_left = 6.0
-offset_top = 3.0
-offset_right = 445.0
-offset_bottom = 449.0
+offset_left = -137.0
+offset_top = -119.0
+offset_right = 302.0
+offset_bottom = 327.0
+scale = Vector2(0.64, 0.77)
+size_flags_horizontal = 3
+size_flags_vertical = 3
 script = ExtResource("4_qj8gj")
 metadata/_edit_use_anchors_ = true
