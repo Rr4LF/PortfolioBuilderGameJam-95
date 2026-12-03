@@ -1,0 +1,55 @@
+[gd_scene format=3 uid="uid://dktonyqbhcqet"]
+
+[ext_resource type="Script" uid="uid://der5gu67q05aj" path="res://scripts/customer.gd" id="1_rjbu2"]
+[ext_resource type="Texture2D" uid="uid://ciopvlrxk80ht" path="res://assets/customers/random_customer.png" id="2_qqxhk"]
+[ext_resource type="FontFile" uid="uid://dg51bhna3oedg" path="res://assets/fonts/Pulang.otf" id="3_846g6"]
+[ext_resource type="Script" uid="uid://b5tqlo30c6k2b" path="res://scripts/ui_drop_zone.gd" id="4_qj8gj"]
+
+[node name="customer" type="Node2D" unique_id=650158550]
+position = Vector2(388, 128)
+script = ExtResource("1_rjbu2")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1607169308]
+scale = Vector2(0.4955207, 0.49772984)
+texture = ExtResource("2_qqxhk")
+
+[node name="order_label" type="Label" parent="." unique_id=733664129]
+offset_left = 184.0
+offset_top = 28.0
+offset_right = 224.0
+offset_bottom = 51.0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("3_846g6")
+metadata/_edit_use_anchors_ = true
+
+[node name="dialogue_label" type="Label" parent="." unique_id=595054696]
+offset_left = 159.0
+offset_top = 38.0
+offset_right = 199.0
+offset_bottom = 61.0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("3_846g6")
+metadata/_edit_use_anchors_ = true
+
+[node name="patience_label" type="Label" parent="." unique_id=2048195604]
+offset_left = 37.0
+offset_top = -18.0
+offset_right = 77.0
+offset_bottom = 5.0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("3_846g6")
+metadata/_edit_use_anchors_ = true
+
+[node name="ui_drop_zone" type="Control" parent="." unique_id=329684606]
+custom_maximum_size = Vector2(0, 0)
+layout_mode = 3
+anchors_preset = 0
+offset_left = 6.0
+offset_top = 3.0
+offset_right = 445.0
+offset_bottom = 449.0
+script = ExtResource("4_qj8gj")
+metadata/_edit_use_anchors_ = true
