@@ -53,6 +53,11 @@ scale = Vector2(0.5554587, 0.344042)
 texture = ExtResource("8_kvpfn")
 script = ExtResource("9_trtic")
 
+[node name="floor" type="Sprite2D" parent="room" unique_id=476111151]
+position = Vector2(7.0049834, -57.405846)
+scale = Vector2(1.0022365, 1.1477082)
+texture = ExtResource("8_kvpfn")
+
 [node name="cashier" type="Sprite2D" parent="room" unique_id=261414527]
 z_index = 3
 position = Vector2(-1440.4473, -621.2905)

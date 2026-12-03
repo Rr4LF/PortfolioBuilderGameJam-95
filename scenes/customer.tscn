@@ -13,23 +13,24 @@ scale = Vector2(0.4955207, 0.49772984)
 texture = ExtResource("2_qqxhk")
 
 [node name="order_label" type="Label" parent="." unique_id=733664129]
-offset_left = 184.0
-offset_top = 28.0
-offset_right = 224.0
-offset_bottom = 51.0
+offset_left = 147.0
+offset_right = 187.0
+offset_bottom = 23.0
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_colors/font_outline_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("3_846g6")
+theme_override_font_sizes/font_size = 37
 metadata/_edit_use_anchors_ = true
 
 [node name="dialogue_label" type="Label" parent="." unique_id=595054696]
-offset_left = 159.0
-offset_top = 38.0
-offset_right = 199.0
-offset_bottom = 61.0
+offset_left = 146.0
+offset_top = -47.0
+offset_right = 186.0
+offset_bottom = -24.0
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_colors/font_outline_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("3_846g6")
+theme_override_font_sizes/font_size = 37
 metadata/_edit_use_anchors_ = true
 
 [node name="patience_label" type="Label" parent="." unique_id=2048195604]
