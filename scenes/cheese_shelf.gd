@@ -40,7 +40,7 @@ func populate_shelf() -> void:
 	var per_row := maxi(1, ceili(total / 2.0))
 	var spacing := minf(local_size.x + 10.0 / inherited_scale.x, size.x / per_row)
 
-	var index := 0
+	var index := 5
 	for title in CheeseInventory.stock:
 		var entry: Dictionary = CheeseInventory.stock[title]
 		var info: Dictionary = entry["info"]
@@ -68,6 +68,7 @@ func _drag_cheese(at_position: Vector2, icon: TextureRect, title: String) -> Var
 
 	# Copy of the cheese that follows the mouse
 	var preview := TextureRect.new()
+	preview.z_index = 5
 	preview.texture = icon.texture
 	preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
