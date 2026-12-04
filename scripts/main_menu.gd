@@ -11,7 +11,6 @@ func _ready() -> void:
 
 
 # note to self: if no previous progress/save found, play starting cutscene
-# note: other options are items too? works rn so put this off, focus muna sa main game :p
 func _on_start_pressed() -> void:
 	start_button.disabled = true
 	door.play("door")

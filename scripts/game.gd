@@ -47,6 +47,10 @@ const SAMPLE_CHEESES: Array[String] = [
 @onready var door_opened: Sprite2D = find_child("door_opened", true, false) as Sprite2D
 @onready var door_closed: Sprite2D = find_child("door_closed", true, false) as Sprite2D
 
+## Sign animation. Closing.
+@onready var sign_closing: AnimatedSprite2D = $room/sign_endshift
+@onready var end_shift: BaseButton = $room/sign_endshift/end_shift
+
 var _customer_scene: PackedScene
 var _special_portraits: Array[Dictionary] = []
 var _money: int = 0
@@ -59,6 +63,10 @@ var _door_timer: Timer
 
 ## Sets up inventory, timers, and loads the customer scene and portraits.
 func _ready() -> void:
+	sign_closing.animation = "sign_closing"
+	sign_closing.frame = 0
+	sign_closing.stop()
+	
 	if CheeseInventory.stock.is_empty():
 		var demo_menu: Array[Dictionary] = [
 			{"title": "Brie Cheese", "cost": 5},
@@ -268,3 +276,10 @@ func _on_options_pressed() -> void:
 ## Returns to the main menu.
 func _on_main_menu_pressed() -> void:
 	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
+
+## Ends today's shift.
+func _on_end_shift_pressed() -> void:
+	end_shift.disabled = true
+	sign_closing.play("sign_closing")
+	await sign_closing.animation_finished
+	get_tree().change_scene_to_file("res://scenes/between_shifts_menu.tscn")
