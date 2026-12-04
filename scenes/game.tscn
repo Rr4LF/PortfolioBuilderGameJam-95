@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://bnrad23rfs3mo" path="res://assets/main_menu/options.png" id="5_vtaks"]
 [ext_resource type="Texture2D" uid="uid://ci2uyvhqhantm" path="res://assets/main_menu/options_pressed.png" id="6_kvpfn"]
 [ext_resource type="Texture2D" uid="uid://brynoxu7f5x4m" path="res://assets/main_menu/options_hover.png" id="7_dinhu"]
+[ext_resource type="Texture2D" uid="uid://8jj23rkjohbo" path="res://assets/game (cafe)/Cafe (Main Area)/sign_endshift.png" id="8_5newe"]
 [ext_resource type="Texture2D" uid="uid://b75737ayjc1fb" path="res://assets/game (cafe)/Cafe (Main Area)/floor.png" id="8_kvpfn"]
 [ext_resource type="Texture2D" uid="uid://box3atlknqveo" path="res://assets/game (cafe)/Cafe (Main Area)/shelf.png" id="9_dinhu"]
 [ext_resource type="Script" uid="uid://b3ye7uvu6gpod" path="res://scenes/cheese_shelf.gd" id="9_kvuet"]
@@ -19,6 +20,7 @@
 [ext_resource type="Texture2D" uid="uid://c8udnigvd735x" path="res://assets/game (cafe)/Cafe (Main Area)/cashier.png" id="11_trtic"]
 [ext_resource type="Texture2D" uid="uid://coiep0heytqcu" path="res://assets/game (cafe)/Cafe (Main Area)/wall.png" id="12_ssvqc"]
 [ext_resource type="Texture2D" uid="uid://2gjik5oak8wb" path="res://assets/game (cafe)/Cafe (Main Area)/door_opened.png" id="15_264po"]
+[ext_resource type="Texture2D" uid="uid://bjs4v54ud2nsj" path="res://assets/game (cafe)/Cafe (Main Area)/sign_open.png" id="17_37s47"]
 
 [node name="game" type="Node2D" unique_id=1119949611]
 script = ExtResource("1_lnu2h")
@@ -60,7 +62,7 @@ metadata/_edit_use_anchors_ = true
 [node name="room" type="Sprite2D" parent="." unique_id=1113089948]
 position = Vector2(929.10895, 626.75)
 scale = Vector2(0.5554587, 0.344042)
-texture = ExtResource("10_ca42v")
+texture = ExtResource("8_5newe")
 script = ExtResource("9_trtic")
 
 [node name="bg1" type="Sprite2D" parent="room" unique_id=919040455]
@@ -95,10 +97,19 @@ scale = Vector2(0.8880472, 1.3977792)
 texture = ExtResource("10_trtic")
 
 [node name="door_opened" type="Sprite2D" parent="room" unique_id=49012495]
-visible = false
 position = Vector2(-1077.234, -963.20874)
 scale = Vector2(1.0718786, 1.8267654)
 texture = ExtResource("15_264po")
+
+[node name="sign_endshift" type="Sprite2D" parent="room" unique_id=1967645498]
+position = Vector2(-331.45392, -1089.9916)
+scale = Vector2(1.3374859, 2.1593823)
+texture = ExtResource("8_5newe")
+
+[node name="sign_open" type="Sprite2D" parent="room" unique_id=2065332632]
+position = Vector2(-342.25586, -1097.9767)
+scale = Vector2(1.3328735, 2.1519353)
+texture = ExtResource("17_37s47")
 
 [node name="cashier" type="Sprite2D" parent="room" unique_id=261414527]
 z_index = 3

@@ -1,7 +1,8 @@
 extends Control
 
 # Starting energy it is adjustable in Inspector
-@export var starting_energy: int = 20
+# // change energy back to 20 when done, 50 for scrolling debug
+@export var starting_energy: int = 100
 # Remaining energy as the player picks or removes cheeses
 var total_energy: int = 20
 
@@ -21,7 +22,7 @@ const SELECTED_ROW_SCENE = preload("res://scenes/selected_row.tscn")
 
 @onready var card_scroll_container: ScrollContainer = $card_scroll_container
 @onready var card_container: GridContainer = $card_scroll_container/card_margin/card_container
-@onready var selected_list: VBoxContainer = $selected_list
+@onready var selected_list: VBoxContainer = $selected_scroll_container/selected_list
 
 var v_scrollbar: VScrollBar
 var hide_timer: Timer

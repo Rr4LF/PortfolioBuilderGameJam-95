@@ -75,11 +75,11 @@ func _drag_cheese(at_position: Vector2, icon: TextureRect, title: String) -> Var
 	preview.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	preview.size = cheese_size
 	preview.position = -at_position # Mouse stays where the cheese was grabbed
-
+	
 	var holder := Control.new()
 	holder.add_child(preview)
 	icon.set_drag_preview(holder)
-
+	
 	icon.modulate.a = 0.0 # Hide the original while dragging
 	return {"cheese": icon, "title": title, "offset": at_position / inherited_scale}
 

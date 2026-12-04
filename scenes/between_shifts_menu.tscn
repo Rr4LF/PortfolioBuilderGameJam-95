@@ -84,6 +84,9 @@ VScrollBar/styles/scroll_focus = SubResource("StyleBoxFlat_4wyfx")
 content_margin_top = 24.0
 content_margin_bottom = 20.0
 
+[sub_resource type="Theme" id="Theme_xndmy"]
+default_font = ExtResource("5_xgege")
+
 [node name="between_shifts_menu" type="Control" unique_id=896954391]
 layout_mode = 3
 anchors_preset = 0
@@ -143,13 +146,6 @@ theme_override_constants/h_separation = -6
 theme_override_constants/v_separation = 60
 columns = 4
 
-[node name="selected_list" type="VBoxContainer" parent="." unique_id=1163047600]
-layout_mode = 0
-offset_left = 808.0
-offset_top = 153.0
-offset_right = 1197.0
-offset_bottom = 454.0
-
 [node name="button_manager" type="Control" parent="." unique_id=720751791]
 anchors_preset = 0
 offset_left = 8.0
@@ -184,6 +180,32 @@ texture_pressed = ExtResource("4_wp37n")
 texture_hover = ExtResource("5_3t0b5")
 ignore_texture_size = true
 stretch_mode = 0
+
+[node name="text" type="Label" parent="button_manager/confirm" unique_id=1800879998]
+layout_mode = 0
+offset_left = 70.0
+offset_top = 17.0
+offset_right = 242.0
+offset_bottom = 77.0
+theme = SubResource("Theme_xndmy")
+theme_override_colors/font_color = Color(0.99999994, 0.9082608, 0.74099493, 1)
+theme_override_colors/font_outline_color = Color(0.78039217, 0.30588236, 0.17254902, 1)
+theme_override_constants/outline_size = 17
+theme_override_font_sizes/font_size = 45
+text = "Confirm"
+
+[node name="selected_scroll_container" type="ScrollContainer" parent="." unique_id=1078980355]
+layout_mode = 0
+offset_left = 798.0
+offset_top = 134.0
+offset_right = 1203.0
+offset_bottom = 477.0
+theme = SubResource("Theme_fq5ur")
+theme_override_styles/panel = SubResource("StyleBoxEmpty_xgege")
+horizontal_scroll_mode = 0
+
+[node name="selected_list" type="VBoxContainer" parent="selected_scroll_container" unique_id=1163047600]
+layout_mode = 2
 
 [connection signal="pressed" from="button_manager/back_button" to="." method="_on_back_button_pressed"]
 [connection signal="pressed" from="button_manager/confirm" to="." method="_on_confirm_pressed"]
