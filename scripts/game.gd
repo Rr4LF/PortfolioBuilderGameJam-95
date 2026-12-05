@@ -51,6 +51,9 @@ const SAMPLE_CHEESES: Array[String] = [
 @onready var sign_closing: AnimatedSprite2D = $room/sign_endshift
 @onready var end_shift: BaseButton = $room/sign_endshift/end_shift
 
+## The label displaying the player's money total
+@onready var money_counter: Label = get_node_or_null("money_counter")
+
 var _customer_scene: PackedScene
 var _special_portraits: Array[Dictionary] = []
 var _money: int = 0
@@ -86,6 +89,7 @@ func _ready() -> void:
 	_setup_timers()
 	_set_door(false)
 	_schedule_next_customer() # First customer also waits a random time
+	_update_money_ui()
 
 
 ## Creates the timers for customer arrivals and the open door.
@@ -254,6 +258,7 @@ func _play_entrance(customer: Node2D) -> void:
 ## Adds a customer's payout to the total and logs the sale.
 func _on_customer_served(_customer: Node, cheese_id: String, payout: int, outcome: String) -> void:
 	_money += payout
+	_update_money_ui()
 	print("Sale [%s] for %s: +$%d | Total: $%d | Remaining stock: %s" % [
 		outcome,
 		cheese_id,
@@ -267,6 +272,11 @@ func _on_customer_served(_customer: Node, cheese_id: String, payout: int, outcom
 func _on_customer_left(customer: Node, reason: String) -> void:
 	print("%s left (%s). Total money: $%d" % [customer.npc_name, reason, _money])
 
+
+## Updates the on-screen money counter label.
+func _update_money_ui() -> void:
+	if money_counter:
+		money_counter.text = "%d" % _money
 
 ## Opens the options menu.
 func _on_options_pressed() -> void:

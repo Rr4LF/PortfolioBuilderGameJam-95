@@ -22,6 +22,8 @@
 [ext_resource type="Texture2D" uid="uid://2gjik5oak8wb" path="res://assets/game (cafe)/Cafe (Main Area)/door_opened.png" id="15_264po"]
 [ext_resource type="Texture2D" uid="uid://bq2smgnyrvxgq" path="res://assets/game (cafe)/Cafe (Main Area)/sign.png" id="17_5newe"]
 [ext_resource type="Texture2D" uid="uid://c6tk7egfkdpa1" path="res://assets/game (cafe)/Cafe (Main Area)/sign_hover.png" id="18_37s47"]
+[ext_resource type="FontFile" uid="uid://dhcykmflpv13r" path="res://assets/fonts/Matcha Style.otf" id="23_e1j6l"]
+[ext_resource type="Texture2D" uid="uid://br1odq24rwq6r" path="res://assets/between_shifts (cheesemaking)/UI/money.png" id="24_pl11u"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_5newe"]
 atlas = ExtResource("17_5newe")
@@ -350,6 +352,21 @@ z_index = 3
 position = Vector2(-1215.408, -57.405518)
 scale = Vector2(0.9026947, 1.4574081)
 texture = ExtResource("10_kvuet")
+
+[node name="money_counter" type="Label" parent="." unique_id=1587368224]
+offset_left = 1096.0
+offset_top = 20.0
+offset_right = 1208.0
+offset_bottom = 65.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_fonts/font = ExtResource("23_e1j6l")
+theme_override_font_sizes/font_size = 38
+
+[node name="money_icon" type="Sprite2D" parent="." unique_id=430922826]
+position = Vector2(1063.0001, 43)
+scale = Vector2(0.41058373, 0.4032847)
+texture = ExtResource("24_pl11u")
 
 [connection signal="pressed" from="button_manager/main_menu" to="." method="_on_main_menu_pressed"]
 [connection signal="pressed" from="button_manager/options" to="." method="_on_options_pressed"]
