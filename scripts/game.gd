@@ -54,9 +54,11 @@ const SAMPLE_CHEESES: Array[String] = [
 ## The label displaying the player's money total
 @onready var money_counter: Label = get_node_or_null("money_counter")
 
+## The label displaying the current day (starts at "Day 1")
+@onready var day_label: Label = get_node_or_null("day_label")
+
 var _customer_scene: PackedScene
 var _special_portraits: Array[Dictionary] = []
-var _money: int = 0
 
 # Waits between customers
 var _customer_timer: Timer
@@ -89,6 +91,7 @@ func _ready() -> void:
 	_setup_timers()
 	_set_door(false)
 	_schedule_next_customer() # First customer also waits a random time
+	_update_day_ui()
 	_update_money_ui()
 
 
@@ -257,26 +260,30 @@ func _play_entrance(customer: Node2D) -> void:
 
 ## Adds a customer's payout to the total and logs the sale.
 func _on_customer_served(_customer: Node, cheese_id: String, payout: int, outcome: String) -> void:
-	_money += payout
+	CheeseInventory.add_money(payout)
 	_update_money_ui()
 	print("Sale [%s] for %s: +$%d | Total: $%d | Remaining stock: %s" % [
 		outcome,
 		cheese_id,
 		payout,
-		_money,
+		CheeseInventory.money,
 		str(CheeseInventory.stock)
 	])
 
 
 ## Logs when a customer leaves without buying cheese.
 func _on_customer_left(customer: Node, reason: String) -> void:
-	print("%s left (%s). Total money: $%d" % [customer.npc_name, reason, _money])
+	print("%s left (%s). Total money: $%d" % [customer.npc_name, reason, CheeseInventory.money])
 
+## Updates the on-screen day counter label
+func _update_day_ui() -> void:
+	if day_label:
+		day_label.text = "Day %d" % CheeseInventory.current_day
 
-## Updates the on-screen money counter label.
+## Updates the on-screen money counter label
 func _update_money_ui() -> void:
 	if money_counter:
-		money_counter.text = "%d" % _money
+		money_counter.text = "%d" % CheeseInventory.money
 
 ## Opens the options menu.
 func _on_options_pressed() -> void:
@@ -292,4 +299,5 @@ func _on_end_shift_pressed() -> void:
 	end_shift.disabled = true
 	sign_closing.play("sign_closing")
 	await sign_closing.animation_finished
+	CheeseInventory.advance_day()
 	get_tree().change_scene_to_file("res://scenes/between_shifts_menu.tscn")

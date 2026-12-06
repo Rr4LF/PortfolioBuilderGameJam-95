@@ -15,6 +15,7 @@ func _on_back_button_pressed() -> void:
 func _on_confirm_pressed() -> void:
 	print("conifmr pressed")
 	CheeseInventory.set_stock(cheese_menu, selected_counts)
+	CheeseInventory.bank_remaining_energy(total_energy)
 	get_tree().change_scene_to_file("res://scenes/game.tscn")
 
 const CHEESE_CARD_SCENE = preload("res://scenes/cheese_card.tscn")
@@ -36,6 +37,8 @@ var selected_counts: Dictionary = {}
 var spawned_cards: Dictionary = {}
 # Displays the current remaining energy
 @onready var energy_label: Label = $total_energy/energy_label
+@onready var day_complete_label: Label = get_node_or_null("day_complete_label")
+@onready var continue_day_label: Label = get_node_or_null("continue_day_label")
 
 ## Dictionary containing all available cheeses
 var cheese_menu: Array[Dictionary] = [
@@ -98,8 +101,9 @@ var cheese_menu: Array[Dictionary] = [
 
 ## Initializes the menu when the scene loads
 func _ready() -> void:
-	total_energy = starting_energy
+	total_energy = starting_energy + CheeseInventory.carried_energy
 	_update_energy_ui()
+	_update_day_labels()
 	
 	populate_menu()
 	_setup_auto_hide_scrollbar()
@@ -169,6 +173,13 @@ func _on_card_deselected(cheese_info: Dictionary) -> void:
 func _update_energy_ui() -> void:
 	if energy_label is Label:
 		energy_label.text = str(total_energy)
+
+## Updates the shift summary and next-day prompt labels
+func _update_day_labels() -> void:
+	if day_complete_label:
+		day_complete_label.text = "Day %d complete!" % CheeseInventory.current_day
+	if continue_day_label:
+		continue_day_label.text = "Continue to day %d?" % (CheeseInventory.current_day + 1)
 
 ## Creates a summary list of all selected cheeses
 func _update_selected_list() -> void:

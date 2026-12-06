@@ -24,6 +24,7 @@
 [ext_resource type="Texture2D" uid="uid://c6tk7egfkdpa1" path="res://assets/game (cafe)/Cafe (Main Area)/sign_hover.png" id="18_37s47"]
 [ext_resource type="FontFile" uid="uid://dhcykmflpv13r" path="res://assets/fonts/Matcha Style.otf" id="23_e1j6l"]
 [ext_resource type="Texture2D" uid="uid://br1odq24rwq6r" path="res://assets/between_shifts (cheesemaking)/UI/money.png" id="24_pl11u"]
+[ext_resource type="FontFile" uid="uid://8a7om4fvpckg" path="res://assets/fonts/Hey Comic.ttf" id="25_pl11u"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_5newe"]
 atlas = ExtResource("17_5newe")
@@ -354,9 +355,9 @@ scale = Vector2(0.9026947, 1.4574081)
 texture = ExtResource("10_kvuet")
 
 [node name="money_counter" type="Label" parent="." unique_id=1587368224]
-offset_left = 1096.0
+offset_left = 1114.0
 offset_top = 20.0
-offset_right = 1208.0
+offset_right = 1226.0
 offset_bottom = 65.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
@@ -367,6 +368,16 @@ theme_override_font_sizes/font_size = 38
 position = Vector2(1063.0001, 43)
 scale = Vector2(0.41058373, 0.4032847)
 texture = ExtResource("24_pl11u")
+
+[node name="day_label" type="Label" parent="." unique_id=19560183]
+offset_left = 804.0
+offset_top = 18.0
+offset_right = 998.0
+offset_bottom = 71.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("25_pl11u")
+theme_override_font_sizes/font_size = 38
+text = "Day 1"
 
 [connection signal="pressed" from="button_manager/main_menu" to="." method="_on_main_menu_pressed"]
 [connection signal="pressed" from="button_manager/options" to="." method="_on_options_pressed"]
