@@ -32,11 +32,11 @@ const SAMPLE_CHEESES: Array[String] = [
 ## Fewest customers that arrive in one day.
 @export var min_customers_per_day: int = 9
 ## Most customers that arrive in one day.
-@export var max_customers_per_day: int = 13
+@export var max_customers_per_day: int = 7
 ## Shortest wait, in seconds, before the next customer arrives.
 @export var min_customer_wait: float = 1.0
 ## Longest wait, in seconds, before the next customer arrives.
-@export var max_customer_wait: float = 10.0
+@export var max_customer_wait: float = 7.0
 ## How long the open door stays visible, in seconds.
 @export var door_open_time: float = 1.0
 ## How long the customer takes to walk in. Walk plus bounce should stay at 2 seconds or less.
@@ -420,7 +420,7 @@ func _update_money_ui() -> void:
 
 ## Opens the options menu.
 func _on_options_pressed() -> void:
-	get_tree().change_scene_to_file("res://scenes/options.tscn")
+	Options.open_from(get_tree().current_scene)
 
 
 ## Returns to the main menu.

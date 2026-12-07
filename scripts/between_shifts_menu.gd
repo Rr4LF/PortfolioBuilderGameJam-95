@@ -1,6 +1,6 @@
 extends Control
 
-@export var starting_energy: int = 300
+@export var starting_energy: int = 30
 @export var selected_font_size: int = 25
 @onready var day_label: Label = $day_label
 
@@ -103,6 +103,7 @@ var cheese_menu: Array[Dictionary] = [
 
 ## Initializes the menu when the scene loads
 func _ready() -> void:
+	selected_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	total_energy = starting_energy + CheeseInventory.carried_energy
 	_update_energy_ui()
 	_update_day_labels()
@@ -268,4 +269,3 @@ func _on_scroll_gui_input(event: InputEvent) -> void:
 			scroll_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 			scroll_tween.tween_property(card_scroll_container, "scroll_vertical", roundi(target_scroll_y), 0.25)
 			card_scroll_container.accept_event()
-			

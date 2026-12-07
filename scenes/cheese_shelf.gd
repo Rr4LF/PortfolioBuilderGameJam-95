@@ -6,9 +6,9 @@ extends Control
 ## Size of each cheese on the shelf, adjustable in Inspector
 @export var cheese_size: Vector2 = Vector2(180, 180)
 ## where cheeses sit on the top row
-@export var row_1_floor: float = 260.0
+@export var row_1_floor: float = 255.0
 ## where cheeses sit on the bottom row
-@export var row_2_floor: float = 460.0
+@export var row_2_floor: float = 445.0
 ## how much of a cheese another cheese can cover (0.25 = a quarter)
 @export var max_overlap: float = 0.25
 
