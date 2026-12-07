@@ -326,12 +326,12 @@ func _create_reject_button() -> void:
 	var order_font_size: int = order_label.get_theme_font_size("font_size")
 	_reject_button.add_theme_font_override("font", order_label.get_theme_font("font"))
 	_reject_button.add_theme_font_size_override("font_size", roundi(order_font_size * reject_font_scale))
-	_reject_button.add_theme_stylebox_override("normal", _make_text_box(TEXT_BOX_COLOR))
+	_reject_button.add_theme_stylebox_override("normal", _make_text_box(Color(0.827, 0.659, 0.475, 0.902)))
 	_reject_button.add_theme_stylebox_override("hover", _make_text_box(Color(1, 1, 1, 0.85)))
-	_reject_button.add_theme_stylebox_override("pressed", _make_text_box(Color(0.85, 0.85, 0.85, 0.9)))
+	_reject_button.add_theme_stylebox_override("pressed", _make_text_box(Color(0.827, 0.659, 0.475, 0.902)))
 	_reject_button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	for font_color in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-		_reject_button.add_theme_color_override(font_color, TEXT_BOX_TEXT_COLOR)
+		_reject_button.add_theme_color_override(font_color, Color(1, 1, 1, 0.85))
 	_reject_button.pressed.connect(_on_reject_pressed)
 
 	# Added last so it sits on top of the drop zone and can be clicked
