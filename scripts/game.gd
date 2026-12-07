@@ -25,6 +25,10 @@ const SAMPLE_CHEESES: Array[String] = [
 	"Swiss Cheese"
 ]
 
+## Fewest customers that arrive in one day.
+@export var min_customers_per_day: int = 9
+## Most customers that arrive in one day.
+@export var max_customers_per_day: int = 13
 ## Shortest wait, in seconds, before the next customer arrives.
 @export var min_customer_wait: float = 1.0
 ## Longest wait, in seconds, before the next customer arrives.
@@ -60,6 +64,9 @@ const SAMPLE_CHEESES: Array[String] = [
 var _customer_scene: PackedScene
 var _special_portraits: Array[Dictionary] = []
 
+# How many customers still have to arrive today
+var _customers_left_today: int = 0
+
 # Waits between customers
 var _customer_timer: Timer
 # Closes the door again after door_open_time
@@ -71,7 +78,7 @@ func _ready() -> void:
 	sign_closing.animation = "sign_closing"
 	sign_closing.frame = 0
 	sign_closing.stop()
-	
+
 	if CheeseInventory.stock.is_empty():
 		var demo_menu: Array[Dictionary] = [
 			{"title": "Brie Cheese", "cost": 5},
@@ -87,6 +94,13 @@ func _ready() -> void:
 	else:
 		push_error("Could not find customer scene at: " + CUSTOMER_SCENE_PATH)
 		return
+
+	# Random number of customers for today
+	_customers_left_today = randi_range(
+		mini(min_customers_per_day, max_customers_per_day),
+		maxi(min_customers_per_day, max_customers_per_day)
+	)
+	print("Customers today: %d" % _customers_left_today)
 
 	_setup_timers()
 	_set_door(false)
@@ -117,10 +131,15 @@ func _schedule_next_customer() -> void:
 
 
 ## Spawns the next customer, then waits (for like 1 sec minimum).
+## Stops once everyone for the day has arrived.
 func _on_customer_timer_timeout() -> void:
 	var make_special := randf() < 1
-	spawn_customer(make_special)
-	_schedule_next_customer()
+	# Only counts as arrived if the customer actually spawned
+	if spawn_customer(make_special):
+		_customers_left_today -= 1
+
+	if _customers_left_today > 0:
+		_schedule_next_customer()
 
 
 ## Shows the open door or the closed door.
@@ -179,13 +198,14 @@ func _format_special_name(file_name: String) -> String:
 
 
 ## Creates and sets up a regular or special customer.
-func spawn_customer(special: bool = false) -> void:
+## Returns false if nobody was spawned.
+func spawn_customer(special: bool = false) -> bool:
 	# Doesn't spawn if a customer already exists in the scene
 	if not get_tree().get_nodes_in_group("customers").is_empty():
-		return
-	
+		return false
+
 	if _customer_scene == null:
-		return
+		return false
 
 	var customer := _customer_scene.instantiate() as Node2D
 	var parent_node: Node = room if room != null else self
@@ -220,6 +240,7 @@ func spawn_customer(special: bool = false) -> void:
 
 	_open_door()
 	_play_entrance(customer)
+	return true
 
 
 ## Customer fades in, zooms up and walks forward, then does a small bounce.
@@ -239,12 +260,12 @@ func _play_entrance(customer: Node2D) -> void:
 	tween.tween_property(customer, "position", final_position, walk_time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	tween.tween_property(customer, "scale", final_scale, walk_time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	tween.tween_property(customer, "modulate:a", 1.0, walk_time * 0.5)
-	
+
 	# Hopping bouncing effect (0.3s inetrval)
 	var bounce_height := 20.0 # Pixels to hop upward
 	var single_bounce_time := 0.3
 	var bounce_count := walk_time / single_bounce_time
-	
+
 	tween.tween_method(
 		func(progress: float):
 			# abs(sin(...)) creates a smooth upward arc (0 -> 1 -> 0) for every hop
@@ -252,7 +273,7 @@ func _play_entrance(customer: Node2D) -> void:
 			customer.position.y -= hop_offset,
 		0.0, 1.0, walk_time
 	)
-	
+
 	# Small squash, then settle back to normal
 	#tween.chain().tween_property(customer, "scale", final_scale * Vector2(1.06, 0.94), bounce_time * 0.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	#tween.chain().tween_property(customer, "scale", final_scale, bounce_time * 0.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
