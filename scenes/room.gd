@@ -2,7 +2,7 @@ extends Sprite2D
 ## Moves the screen left or right when the mouse is near a screen edge
 
 @export var left_boundary: float = -900.0
-@export var right_boundary: float = 700.0
+@export var right_boundary: float = 770.0
 
 @export var edge_size: float = 80.0 # How close to the edge the mouse must be
 @export var scroll_speed: float = 600.0 # Pixels per second

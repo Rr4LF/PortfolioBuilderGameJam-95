@@ -14,9 +14,9 @@ position = Vector2(0, 27)
 [node name="order_label" type="Label" parent="." unique_id=733664129]
 z_index = 20
 offset_left = 140.0
-offset_top = -66.0
+offset_top = -131.0
 offset_right = 180.0
-offset_bottom = -16.0
+offset_bottom = -81.0
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_colors/font_outline_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("3_846g6")
@@ -26,9 +26,9 @@ metadata/_edit_use_anchors_ = true
 [node name="dialogue_label" type="Label" parent="." unique_id=595054696]
 z_index = 20
 offset_left = 139.0
-offset_top = -113.0
+offset_top = -178.0
 offset_right = 179.0
-offset_bottom = -63.0
+offset_bottom = -128.0
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_colors/font_outline_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("3_846g6")

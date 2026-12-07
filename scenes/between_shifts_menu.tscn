@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" uid="uid://23bxnk3ut51j" path="res://assets/between_shifts (cheesemaking)/UI/button_clicked.png" id="4_wp37n"]
 [ext_resource type="Texture2D" uid="uid://b88e52kb78ib8" path="res://assets/between_shifts (cheesemaking)/UI/button_hover.png" id="5_3t0b5"]
 [ext_resource type="FontFile" uid="uid://dg51bhna3oedg" path="res://assets/fonts/Pulang.otf" id="5_xgege"]
+[ext_resource type="FontFile" uid="uid://8a7om4fvpckg" path="res://assets/fonts/Hey Comic.ttf" id="9_wp37n"]
 
 [sub_resource type="ImageTexture" id="ImageTexture_fq5ur"]
 
@@ -196,9 +197,9 @@ text = "Confirm"
 
 [node name="selected_scroll_container" type="ScrollContainer" parent="." unique_id=1078980355]
 layout_mode = 0
-offset_left = 798.0
+offset_left = 814.0
 offset_top = 134.0
-offset_right = 1203.0
+offset_right = 1188.0
 offset_bottom = 477.0
 theme = SubResource("Theme_fq5ur")
 theme_override_styles/panel = SubResource("StyleBoxEmpty_xgege")
@@ -206,6 +207,17 @@ horizontal_scroll_mode = 0
 
 [node name="selected_list" type="VBoxContainer" parent="selected_scroll_container" unique_id=1163047600]
 layout_mode = 2
+
+[node name="day_label" type="Label" parent="." unique_id=1681864730]
+layout_mode = 0
+offset_left = 185.0
+offset_top = 42.0
+offset_right = 379.0
+offset_bottom = 95.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("9_wp37n")
+theme_override_font_sizes/font_size = 38
+text = "Day 1"
 
 [connection signal="pressed" from="button_manager/back_button" to="." method="_on_back_button_pressed"]
 [connection signal="pressed" from="button_manager/confirm" to="." method="_on_confirm_pressed"]

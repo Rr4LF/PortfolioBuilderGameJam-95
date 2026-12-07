@@ -10,6 +10,10 @@ const CUSTOMER_ASSETS_DIR := "res://assets/customers"
 ## Default portrait, excluded from the special customer pool.
 const DEFAULT_CUSTOMER_FILE := "random_customer.png"
 
+## Colors of the "+amount" text that floats up from the cashier.
+const PAYOUT_TEXT_COLOR := Color("43d65a")
+const PAYOUT_TEXT_OUTLINE_COLOR := Color("14213d")
+
 ## Cheese names used for customer orders.
 const SAMPLE_CHEESES: Array[String] = [
 	"American Cheese",
@@ -43,6 +47,16 @@ const SAMPLE_CHEESES: Array[String] = [
 @export var walk_start_offset: Vector2 = Vector2(0, -150)
 ## How small the customer starts, 0.85 = 85% of the final size.
 @export var zoom_start: float = 0.85
+## Seconds to wait after the last customer leaves before the shift ends.
+@export var end_shift_delay: float = 1.5
+## How high the cashier hops when a sale is made.
+@export var cashier_hop_height: float = 30.0
+## Where the "+amount" text starts, compared to the cashier (negative Y = above).
+@export var payout_text_offset: Vector2 = Vector2(0, -90)
+## How far the "+amount" text floats upward.
+@export var payout_text_rise: float = 80.0
+## How long the "+amount" text takes to float up and fade out, in seconds.
+@export var payout_text_time: float = 1.2
 
 ## Container for the cafe room.
 @onready var room: Node2D = get_node_or_null("room")
@@ -61,11 +75,23 @@ const SAMPLE_CHEESES: Array[String] = [
 ## The label displaying the current day (starts at "Day 1")
 @onready var day_label: Label = get_node_or_null("day_label")
 
+## The cashier sprite, found anywhere under this scene by name.
+@onready var cashier: Node2D = find_child("cashier", true, false) as Node2D
+
 var _customer_scene: PackedScene
 var _special_portraits: Array[Dictionary] = []
 
 # How many customers still have to arrive today
 var _customers_left_today: int = 0
+
+# True once the shift is ending, so it only happens once
+var _shift_ending: bool = false
+
+# Where the cashier normally sits, so the hop always returns to it
+var _cashier_base_position: Vector2 = Vector2.ZERO
+var _cashier_base_scale: Vector2 = Vector2.ONE
+# Squash and hop animation of the cashier
+var _cashier_tween: Tween
 
 # Waits between customers
 var _customer_timer: Timer
@@ -78,6 +104,10 @@ func _ready() -> void:
 	sign_closing.animation = "sign_closing"
 	sign_closing.frame = 0
 	sign_closing.stop()
+
+	if cashier:
+		_cashier_base_position = cashier.position
+		_cashier_base_scale = cashier.scale
 
 	if CheeseInventory.stock.is_empty():
 		var demo_menu: Array[Dictionary] = [
@@ -283,6 +313,7 @@ func _play_entrance(customer: Node2D) -> void:
 func _on_customer_served(_customer: Node, cheese_id: String, payout: int, outcome: String) -> void:
 	CheeseInventory.add_money(payout)
 	_update_money_ui()
+	_play_cashier_reaction(payout)
 	print("Sale [%s] for %s: +$%d | Total: $%d | Remaining stock: %s" % [
 		outcome,
 		cheese_id,
@@ -290,11 +321,92 @@ func _on_customer_served(_customer: Node, cheese_id: String, payout: int, outcom
 		CheeseInventory.money,
 		str(CheeseInventory.stock)
 	])
+	_check_day_done()
 
 
 ## Logs when a customer leaves without buying cheese.
 func _on_customer_left(customer: Node, reason: String) -> void:
 	print("%s left (%s). Total money: $%d" % [customer.npc_name, reason, CheeseInventory.money])
+	_check_day_done()
+
+## Cashier squeezes and hops once, and a green "+amount" floats up from it.
+func _play_cashier_reaction(payout: int) -> void:
+	if cashier == null:
+		return
+	_squash_and_hop_cashier()
+	_float_payout_text(payout)
+
+
+## Cashier squeezes down, hops up once, then lands and settles.
+func _squash_and_hop_cashier() -> void:
+	# Stops a previous hop and resets, so quick sales don't stack up
+	if _cashier_tween and _cashier_tween.is_valid():
+		_cashier_tween.kill()
+	cashier.position = _cashier_base_position
+	cashier.scale = _cashier_base_scale
+
+	var squash := _cashier_base_scale * Vector2(1.15, 0.8)
+	var stretch := _cashier_base_scale * Vector2(0.9, 1.15)
+	var landing := _cashier_base_scale * Vector2(1.08, 0.92)
+	var top := _cashier_base_position + Vector2(0.0, -cashier_hop_height)
+
+	_cashier_tween = create_tween()
+
+	# Squeeze down
+	_cashier_tween.tween_property(cashier, "scale", squash, 0.08).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+	# Hop up while stretching
+	_cashier_tween.tween_property(cashier, "scale", stretch, 0.12).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_cashier_tween.parallel().tween_property(cashier, "position", top, 0.12).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+	# Fall back down
+	_cashier_tween.tween_property(cashier, "position", _cashier_base_position, 0.12).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	_cashier_tween.parallel().tween_property(cashier, "scale", _cashier_base_scale, 0.12)
+
+	# Small squash on landing, then settle back to normal
+	_cashier_tween.tween_property(cashier, "scale", landing, 0.06)
+	_cashier_tween.tween_property(cashier, "scale", _cashier_base_scale, 0.1).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+## A green "+amount" appears above the cashier, then floats up and fades out.
+func _float_payout_text(payout: int) -> void:
+	var parent_node: Node2D = cashier.get_parent() as Node2D
+	if parent_node == null:
+		parent_node = self
+
+	# Cancels the squish from the parent's uneven scale
+	var parent_scale: Vector2 = parent_node.get_global_transform().get_scale().abs()
+	parent_scale = Vector2(maxf(parent_scale.x, 0.001), maxf(parent_scale.y, 0.001))
+
+	var label := Label.new()
+	label.text = "+%d" % payout
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.custom_minimum_size = Vector2(160.0, 0.0)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.z_index = 100
+	label.scale = Vector2.ONE / parent_scale
+	label.add_theme_color_override("font_color", PAYOUT_TEXT_COLOR)
+	label.add_theme_color_override("font_outline_color", PAYOUT_TEXT_OUTLINE_COLOR)
+	label.add_theme_constant_override("outline_size", 8)
+
+	# Same font and size as the money counter, if there is one
+	if money_counter:
+		label.add_theme_font_override("font", money_counter.get_theme_font("font"))
+		label.add_theme_font_size_override("font_size", money_counter.get_theme_font_size("font_size"))
+
+	parent_node.add_child(label)
+
+	var start_position := _cashier_base_position + (Vector2(-80.0, 0.0) + payout_text_offset) / parent_scale
+	var end_position := start_position + Vector2(0.0, -payout_text_rise) / parent_scale
+	label.position = start_position
+
+	# Floats up the whole time, and starts fading partway through
+	var tween := label.create_tween()
+	tween.set_parallel(true)
+	tween.tween_property(label, "position", end_position, payout_text_time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tween.tween_property(label, "modulate:a", 0.0, payout_text_time * 0.6).set_delay(payout_text_time * 0.4)
+	tween.chain().tween_callback(label.queue_free)
+
 
 ## Updates the on-screen day counter label
 func _update_day_ui() -> void:
@@ -317,7 +429,25 @@ func _on_main_menu_pressed() -> void:
 
 ## Ends today's shift.
 func _on_end_shift_pressed() -> void:
+	_end_shift()
+
+
+## Ends the shift once everyone for the day has arrived and the last one has left.
+func _check_day_done() -> void:
+	if _customers_left_today > 0 or _shift_ending:
+		return
+	# Short wait so the last customer can finish fading out
+	await get_tree().create_timer(end_shift_delay).timeout
+	_end_shift()
+
+
+## Closes the sign, moves to the next day and opens the between shifts menu.
+func _end_shift() -> void:
+	if _shift_ending:
+		return
+	_shift_ending = true
 	end_shift.disabled = true
+	_customer_timer.stop() # No new customers while the sign closes; this used to happen lmao
 	sign_closing.play("sign_closing")
 	await sign_closing.animation_finished
 	CheeseInventory.advance_day()

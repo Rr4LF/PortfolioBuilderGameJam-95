@@ -8,9 +8,6 @@ var carried_energy: int = 0
 
 ## Saves the cheeses chosen in cheesemaking
 func set_stock(menu: Array[Dictionary], counts: Dictionary) -> void:
-	stock.clear() # Delete this line if leftover cheeses should carry over
-
-	# So that the shelf keeps the same order as the menu
 	for cheese_info in menu:
 		var title: String = cheese_info.get("title", "Unknown")
 		var count: int = counts.get(title, 0)

@@ -1,8 +1,9 @@
 extends Control
 
-# Starting energy it is adjustable in Inspector
-# // change energy back to 20 when done, 50 for scrolling debug
-@export var starting_energy: int = 100
+@export var starting_energy: int = 300
+@export var selected_font_size: int = 25
+@onready var day_label: Label = $day_label
+
 # Remaining energy as the player picks or removes cheeses
 var total_energy: int = 20
 
@@ -24,6 +25,7 @@ const SELECTED_ROW_SCENE = preload("res://scenes/selected_row.tscn")
 @onready var card_scroll_container: ScrollContainer = $card_scroll_container
 @onready var card_container: GridContainer = $card_scroll_container/card_margin/card_container
 @onready var selected_list: VBoxContainer = $selected_scroll_container/selected_list
+@onready var selected_scroll_container: ScrollContainer = $selected_scroll_container
 
 var v_scrollbar: VScrollBar
 var hide_timer: Timer
@@ -176,10 +178,20 @@ func _update_energy_ui() -> void:
 
 ## Updates the shift summary and next-day prompt labels
 func _update_day_labels() -> void:
+	var finished_day: int = CheeseInventory.current_day - 1
+	var shift_played: bool = finished_day >= 1
+
+	if day_label:
+		if shift_played:
+			day_label.text = "Day %d finished!" % finished_day
+		else:
+			day_label.text = "Choose your cheeses!"
 	if day_complete_label:
-		day_complete_label.text = "Day %d complete!" % CheeseInventory.current_day
+		day_complete_label.visible = shift_played
+		day_complete_label.text = "Day %d complete!" % finished_day
 	if continue_day_label:
-		continue_day_label.text = "Continue to day %d?" % (CheeseInventory.current_day + 1)
+		continue_day_label.visible = shift_played
+		continue_day_label.text = "Continue to day %d?" % CheeseInventory.current_day
 
 ## Creates a summary list of all selected cheeses
 func _update_selected_list() -> void:
@@ -194,6 +206,25 @@ func _update_selected_list() -> void:
 			var new_row: SelectedRowUI = SELECTED_ROW_SCENE.instantiate()
 			selected_list.add_child(new_row)
 			new_row.set_row_data(cheese_info, count)
+			_set_row_font_size(new_row)
+			_align_row(new_row)
+			
+## Makes every label inside a selected row use selected_font_size
+func _set_row_font_size(row: Node) -> void:
+	for node in row.find_children("*", "Label", true, false):
+		(node as Label).add_theme_font_size_override("font_size", selected_font_size)
+
+## Keeps cheese name on the left, count and cost at the far right (selected cheeses summary)
+func _align_row(row: Node) -> void:
+	if row is Control:
+		(row as Control).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+	var labels := row.find_children("*", "Label", true, false)
+	if labels.size() >= 2:
+		var name_label := labels[0] as Label
+		var count_label := labels[labels.size() - 1] as Label
+		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL # Takes all spare space
+		count_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 
 ## Sets a half second timer to hide scrollbar
 func _setup_auto_hide_scrollbar() -> void:
@@ -237,3 +268,4 @@ func _on_scroll_gui_input(event: InputEvent) -> void:
 			scroll_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 			scroll_tween.tween_property(card_scroll_container, "scroll_vertical", roundi(target_scroll_y), 0.25)
 			card_scroll_container.accept_event()
+			
