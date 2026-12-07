@@ -43,7 +43,10 @@ const DEFAULT_TEXTURE: Texture2D = preload("res://assets/customers/random_custom
 	"I can't wait any longer."
 ]
 
+## Single picture, used for special customers with their own portrait.
 @onready var sprite: Sprite2D = get_node_or_null("Sprite2D")
+## Random face (base, eyes, mouth), used for regular customers.
+@onready var portrait: Node2D = get_node_or_null("customer_portrait")
 @onready var order_label: Label = get_node_or_null("order_label")
 @onready var dialogue_label: Label = get_node_or_null("dialogue_label")
 @onready var patience_label: Label = get_node_or_null("patience_label")
@@ -56,6 +59,7 @@ var _resolved: bool = false
 func _ready() -> void:
 	if sprite and sprite.texture == null:
 		sprite.texture = DEFAULT_TEXTURE
+	_use_generated_face(true)
 	if dialogue_label:
 		dialogue_label.text = ""
 		dialogue_label.hide()
@@ -78,8 +82,11 @@ func setup(
 		npc_name = custom_name
 	if custom_texture != null and sprite:
 		sprite.texture = custom_texture
-	elif sprite and sprite.texture == null:
-		sprite.texture = DEFAULT_TEXTURE
+		_use_generated_face(false)
+	else:
+		_use_generated_face(true)
+		if sprite and sprite.texture == null:
+			sprite.texture = DEFAULT_TEXTURE
 
 	if craved != "":
 		desired_cheese = craved
@@ -99,6 +106,16 @@ func setup(
 	_patience_left = custom_patience if custom_patience > 0.0 else patience_duration
 	_resolved = false
 	_refresh_ui()
+
+
+## Shows the random face or the single picture, never both.
+## Uses the single picture if there is no customer_portrait node.
+func _use_generated_face(use_generated: bool) -> void:
+	var show_face: bool = use_generated and portrait != null
+	if portrait:
+		portrait.visible = show_face
+	if sprite:
+		sprite.visible = not show_face
 
 
 ## Updates the patience timer and handles expired patience.

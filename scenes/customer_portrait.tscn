@@ -1,0 +1,24 @@
+[gd_scene format=3 uid="uid://cyrl8xa378l4h"]
+
+[ext_resource type="Script" uid="uid://brlfqnnk11slf" path="res://scenes/customer_portrait.gd" id="1_082ai"]
+[ext_resource type="Texture2D" uid="uid://dh1wq5tfvetee" path="res://assets/customers/base_red.png" id="2_xfp4k"]
+[ext_resource type="Texture2D" uid="uid://b4b3j2tm401oc" path="res://assets/customers/eyes_6.png" id="3_sv0y3"]
+[ext_resource type="Texture2D" uid="uid://d3danjvrw0vux" path="res://assets/customers/mouth_7.png" id="4_0dp1b"]
+
+[node name="customer_portrait" type="Node2D" unique_id=1780227385]
+script = ExtResource("1_082ai")
+
+[node name="base" type="Sprite2D" parent="." unique_id=686216573]
+position = Vector2(-1.000015, 0)
+scale = Vector2(0.4726688, 0.47266883)
+texture = ExtResource("2_xfp4k")
+
+[node name="eyes" type="Sprite2D" parent="." unique_id=1823765539]
+position = Vector2(4.7683716e-07, -130)
+scale = Vector2(0.5326087, 0.5326087)
+texture = ExtResource("3_sv0y3")
+
+[node name="mouth" type="Sprite2D" parent="." unique_id=871842634]
+position = Vector2(0, -96)
+scale = Vector2(0.7307692, 0.7307692)
+texture = ExtResource("4_0dp1b")
