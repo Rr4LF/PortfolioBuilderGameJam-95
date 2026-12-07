@@ -223,7 +223,7 @@ theme_override_fonts/font = ExtResource("17_hstxw")
 theme_override_font_sizes/font_size = 75
 text = "aster"
 underline = 1
-uri = "https://bsky.app/profile/rr4lf.bsky.social"
+uri = "https://aster-isk-ish.itch.io"
 script = ExtResource("5_rtw2f")
 metadata/_edit_use_anchors_ = true
 
