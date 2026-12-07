@@ -14,7 +14,7 @@ scale = Vector2(0.4726688, 0.47266883)
 texture = ExtResource("2_xfp4k")
 
 [node name="eyes" type="Sprite2D" parent="." unique_id=1823765539]
-position = Vector2(4.7683716e-07, -130)
+position = Vector2(4.7683716e-07, -136)
 scale = Vector2(0.5326087, 0.5326087)
 texture = ExtResource("3_sv0y3")
 
