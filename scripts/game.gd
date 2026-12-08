@@ -41,6 +41,10 @@ const SAMPLE_CHEESES: Array[String] = [
 @export var min_customers_per_day: int = 7
 @export var max_customers_per_day: int = 9
 
+## Guaranteed special customers per day (clamped to total daily customers).
+@export var min_special_per_day: int = 1
+@export var max_special_per_day: int = 2
+
 @export var min_customer_wait: float = 1.0
 @export var max_customer_wait: float = 7.0
 
@@ -77,7 +81,10 @@ const SAMPLE_CHEESES: Array[String] = [
 @onready var cashier: Node2D = find_child("cashier", true, false) as Node2D
 
 var _customer_scene: PackedScene
-var _special_portraits: Array[Dictionary] = []
+var _special_portraits: Array[Texture2D] = []
+
+# Shuffled queue of booleans (true = special customer, false = regular customer) for today
+var _daily_customer_queue: Array[bool] = []
 
 # How many customers still have to arrive today
 var _customers_left_today: int = 0
@@ -138,11 +145,7 @@ func _ready() -> void:
 		push_error("Could not find customer scene at: " + CUSTOMER_SCENE_PATH)
 		return
 
-	# Random number of customers for today
-	_customers_left_today = randi_range(
-		mini(min_customers_per_day, max_customers_per_day),
-		maxi(min_customers_per_day, max_customers_per_day)
-	)
+	_build_daily_customer_queue()
 	print("Customers today: %d" % _customers_left_today)
 
 	_setup_timers()
@@ -150,6 +153,27 @@ func _ready() -> void:
 	_schedule_next_customer() # First customer also waits a random time
 	_update_day_ui()
 	_update_money_ui()
+
+
+## Builds and shuffles today's customer queue with a guaranteed number of special customers.
+func _build_daily_customer_queue() -> void:
+	var total_customers := maxi(1, randi_range(
+		mini(min_customers_per_day, max_customers_per_day),
+		maxi(min_customers_per_day, max_customers_per_day)
+	))
+
+	var min_special := maxi(0, mini(min_special_per_day, max_special_per_day))
+	var max_special := maxi(0, maxi(min_special_per_day, max_special_per_day))
+	var special_count := mini(total_customers, randi_range(min_special, max_special))
+
+	_daily_customer_queue.clear()
+	for _i in range(special_count):
+		_daily_customer_queue.append(true)
+	for _i in range(total_customers - special_count):
+		_daily_customer_queue.append(false)
+
+	_daily_customer_queue.shuffle()
+	_customers_left_today = _daily_customer_queue.size()
 
 
 ## Creates the player for the cha-ching sound. Uses the SFX bus if there is one.
@@ -191,13 +215,17 @@ func _schedule_next_customer() -> void:
 	_customer_timer.start(randf_range(shortest, longest))
 
 
-## Spawns the next customer, then waits (for like 1 sec minimum).
+## Spawns the next customer from today's queue, then schedules the next arrival.
 ## Stops once everyone for the day has arrived.
 func _on_customer_timer_timeout() -> void:
-	var make_special := randf() < 1
+	if _daily_customer_queue.is_empty():
+		return
+
+	var make_special: bool = _daily_customer_queue[0]
 	# Only counts as arrived if the customer actually spawned
 	if spawn_customer(make_special):
-		_customers_left_today -= 1
+		_daily_customer_queue.pop_front()
+		_customers_left_today = _daily_customer_queue.size()
 
 	if _customers_left_today > 0:
 		_schedule_next_customer()
@@ -240,22 +268,9 @@ func _load_special_portraits() -> void:
 				var path := CUSTOMER_ASSETS_DIR.path_join(clean_name)
 				var tex := load(path) as Texture2D
 				if tex != null:
-					_special_portraits.append({
-						"name": _format_special_name(clean_name),
-						"texture": tex
-					})
+					_special_portraits.append(tex)
 		file_name = dir.get_next()
 	dir.list_dir_end()
-
-
-## Makes a display name from a portrait filename.
-func _format_special_name(file_name: String) -> String:
-	var base := file_name.get_basename().trim_suffix("_customer")
-	var words := base.split("_", false)
-	for i in range(words.size()):
-		if words[i].length() > 0:
-			words[i] = words[i].substr(0, 1).to_upper() + words[i].substr(1)
-	return " ".join(words) if not words.is_empty() else "Special Customer"
 
 
 ## Creates and sets up a regular or special customer.
@@ -282,16 +297,15 @@ func spawn_customer(special: bool = false) -> bool:
 
 	if customer.has_method("setup"):
 		if special:
-			var portrait_data: Dictionary = _special_portraits.pick_random() if not _special_portraits.is_empty() else {}
-			var special_name: String = portrait_data.get("name", "VIP Critic")
-			var special_tex: Texture2D = portrait_data.get("texture", null)
+			var special_tex: Texture2D = _special_portraits.pick_random() if not _special_portraits.is_empty() else null
 
 			var desired: String = SAMPLE_CHEESES.pick_random()
 			var fav_candidates := SAMPLE_CHEESES.filter(func(c: String) -> bool: return c != desired)
 			var fav: String = fav_candidates.pick_random() if not fav_candidates.is_empty() else desired
 
-			customer.setup(SAMPLE_CHEESES, true, desired, fav, special_name, special_tex)
+			customer.setup(SAMPLE_CHEESES, true, desired, fav, "", special_tex)
 		else:
+			# Regular customers use customer_portrait.tscn and REGULAR_NAMES from customer.gd
 			customer.setup(SAMPLE_CHEESES, false)
 
 	if customer.has_signal("customer_served"):
@@ -359,6 +373,7 @@ func _on_customer_served(_customer: Node, cheese_id: String, payout: int, outcom
 func _on_customer_left(customer: Node, reason: String) -> void:
 	print("%s left (%s). Total money: $%d" % [customer.npc_name, reason, CheeseInventory.money])
 	_check_day_done()
+
 
 ## Cashier squeezes and hops once, and a green "+amount" floats up from it.
 func _play_cashier_reaction(payout: int) -> void:

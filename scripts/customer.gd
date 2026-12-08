@@ -27,6 +27,31 @@ const TEXT_BOX_PADDING := 10.0
 ## Text of the button that turns the customer away.
 const REJECT_TEXT := "We don't have that. Sorry."
 
+## Pool of 40 names for regular customers.
+const REGULAR_NAMES: PackedStringArray = [
+	"Maya", "Liam", "Toby", "Chloe", "Noah", "Zoe", "Owen", "Nora",
+	"Felix", "Ivy", "Caleb", "Ruby", "Leo", "Hazel", "Miles", "Clara",
+	"Sam", "Luna", "Gabe", "Freya", "Theo", "Daisy", "Ethan", "Olive",
+	"Jules", "Tessa", "Rory", "Wren", "Cole", "Mina", "Oscar", "Piper",
+	"Eli", "Iris", "Hugo", "Sadie", "Arlo", "June", "Finn", "Cleo"
+]
+
+## Pool of names for special customers.
+const SPECIAL_NAMES: PackedStringArray = [
+	"Unpaid Zid",
+	"Lychoii",
+	"Block of Chiz",
+	"Azureie",
+	"BlueBoopie",
+	"Asterism",
+	"Samanduh",
+	"Beau G. Invillea"
+]
+
+## Tracks the last chosen names across customer instances to prevent back-to-back repeats.
+static var _last_regular_name: String = ""
+static var _last_special_name: String = ""
+
 @export var npc_name: String = "Customer"
 @export var is_special: bool = false
 @export var desired_cheese: String = ""
@@ -116,7 +141,7 @@ const REJECT_TEXT := "We don't have that. Sorry."
 @onready var sprite: Sprite2D = get_node_or_null("Sprite2D")
 ## Random face (base, eyes, mouth), used for regular customers.
 @onready var portrait: Node2D = get_node_or_null("customer_portrait")
-@onready var order_label: Label = get_node_or_null("order_label")
+@onready var order_label: Control = get_node_or_null("order_label")
 @onready var dialogue_label: Label = get_node_or_null("dialogue_label")
 @onready var patience_label: Label = get_node_or_null("patience_label")
 
@@ -150,6 +175,10 @@ func _ready() -> void:
 	_create_reject_button()
 	_style_text_box(order_label)
 	_style_text_box(dialogue_label)
+	if order_label is RichTextLabel:
+		order_label.bbcode_enabled = true
+		order_label.fit_content = true
+		order_label.scroll_active = false
 	if dialogue_label:
 		dialogue_label.position += dialogue_offset
 		dialogue_label.grow_vertical = Control.GROW_DIRECTION_BEGIN # Longer lines grow upward
@@ -170,8 +199,20 @@ func setup(
 	custom_patience: float = -1.0
 ) -> void:
 	is_special = special
+
 	if custom_name != "":
 		npc_name = custom_name
+		if is_special:
+			_last_special_name = npc_name
+		else:
+			_last_regular_name = npc_name
+	elif is_special:
+		npc_name = _pick_non_repeating_name(SPECIAL_NAMES, _last_special_name)
+		_last_special_name = npc_name
+	else:
+		npc_name = _pick_non_repeating_name(REGULAR_NAMES, _last_regular_name)
+		_last_regular_name = npc_name
+
 	if custom_texture != null and sprite:
 		sprite.texture = custom_texture
 		_use_generated_face(false)
@@ -201,6 +242,21 @@ func setup(
 	_resolved = false
 	_update_patience_bar()
 	_refresh_ui()
+
+
+## Picks a random name from pool, excluding last_used if other options exist.
+static func _pick_non_repeating_name(pool: PackedStringArray, last_used: String) -> String:
+	if pool.is_empty():
+		return "Customer"
+	if pool.size() == 1:
+		return pool[0]
+
+	var candidates: Array[String] = []
+	for entry in pool:
+		if entry != last_used:
+			candidates.append(entry)
+
+	return candidates.pick_random() if not candidates.is_empty() else pool[0]
 
 
 ## Creates the players for the click and dialogue sounds, both on the SFX bus.
@@ -326,12 +382,15 @@ func _make_text_box(color: Color) -> StyleBoxFlat:
 	return box
 
 
-## Puts the rounded white box behind a label's text.
-func _style_text_box(label: Label) -> void:
-	if not label:
+## Puts the rounded white box behind a Label or RichTextLabel.
+func _style_text_box(control: Control) -> void:
+	if not control:
 		return
-	label.add_theme_stylebox_override("normal", _make_text_box(TEXT_BOX_COLOR))
-	label.add_theme_color_override("font_color", TEXT_BOX_TEXT_COLOR)
+	control.add_theme_stylebox_override("normal", _make_text_box(TEXT_BOX_COLOR))
+	if control is RichTextLabel:
+		control.add_theme_color_override("default_color", TEXT_BOX_TEXT_COLOR)
+	else:
+		control.add_theme_color_override("font_color", TEXT_BOX_TEXT_COLOR)
 
 
 ## Makes the "We don't have that. Sorry." button under the order text.
@@ -343,8 +402,10 @@ func _create_reject_button() -> void:
 	_reject_button.text = REJECT_TEXT
 
 	# Same font as the order text, but scaled down by reject_font_scale
-	var order_font_size: int = order_label.get_theme_font_size("font_size")
-	_reject_button.add_theme_font_override("font", order_label.get_theme_font("font"))
+	var font_key := "normal_font" if order_label is RichTextLabel else "font"
+	var size_key := "normal_font_size" if order_label is RichTextLabel else "font_size"
+	var order_font_size: int = order_label.get_theme_font_size(size_key)
+	_reject_button.add_theme_font_override("font", order_label.get_theme_font(font_key))
 	_reject_button.add_theme_font_size_override("font_size", roundi(order_font_size * reject_font_scale))
 	_reject_button.add_theme_stylebox_override("normal", _make_text_box(Color(0.827, 0.659, 0.475, 0.902)))
 	_reject_button.add_theme_stylebox_override("hover", _make_text_box(Color(1, 1, 1, 0.85)))
@@ -449,16 +510,24 @@ func _show_dialogue(text: String) -> void:
 			_dialogue_player.play()
 
 
-## Updates the label with the customer's name and order.
+## Updates the label with the customer's bold name and order.
 func _refresh_ui() -> void:
 	if not order_label:
 		return
-	if is_special and favorite_cheese != "":
-		order_label.text = "★ %s\nWants: %s | Fav: %s" % [npc_name, desired_cheese, favorite_cheese]
-	elif is_special:
-		order_label.text = "★ %s\nWants: %s" % [npc_name, desired_cheese]
+	if order_label is RichTextLabel:
+		if is_special and favorite_cheese != "":
+			order_label.text = "[b]★ %s[/b]\nWants: %s | Fav: %s" % [npc_name, desired_cheese, favorite_cheese]
+		elif is_special:
+			order_label.text = "[b]★ %s[/b]\nWants: %s" % [npc_name, desired_cheese]
+		else:
+			order_label.text = "[b]%s[/b]\nWants: %s" % [npc_name, desired_cheese]
 	else:
-		order_label.text = "Wants: %s" % desired_cheese
+		if is_special and favorite_cheese != "":
+			order_label.text = "★ %s\nWants: %s | Fav: %s" % [npc_name, desired_cheese, favorite_cheese]
+		elif is_special:
+			order_label.text = "★ %s\nWants: %s" % [npc_name, desired_cheese]
+		else:
+			order_label.text = "%s\nWants: %s" % [npc_name, desired_cheese]
 
 
 ## Other movement settings for customer found in game.gd (check code for spawning)
