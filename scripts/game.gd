@@ -10,6 +10,12 @@ const CUSTOMER_ASSETS_DIR := "res://assets/customers"
 ## Default portrait, excluded from the special customer pool.
 const DEFAULT_CUSTOMER_FILE := "random_customer.png"
 
+## Cha-ching sound played when a sale is made.
+const CASH_SOUND: AudioStream = preload("res://assets/sfx/cash_up2.wav")
+
+## Options screen, opened on top of the cafe.
+const OPTIONS_SCENE: PackedScene = preload("res://scenes/options.tscn")
+
 ## Colors of the "+amount" text that floats up from the cashier.
 const PAYOUT_TEXT_COLOR := Color("43d65a")
 const PAYOUT_TEXT_OUTLINE_COLOR := Color("14213d")
@@ -29,33 +35,22 @@ const SAMPLE_CHEESES: Array[String] = [
 	"Swiss Cheese"
 ]
 
-## Fewest customers that arrive in one day.
-@export var min_customers_per_day: int = 9
-## Most customers that arrive in one day.
-@export var max_customers_per_day: int = 7
-## Shortest wait, in seconds, before the next customer arrives.
+@export var min_customers_per_day: int = 7
+@export var max_customers_per_day: int = 9
+
 @export var min_customer_wait: float = 1.0
-## Longest wait, in seconds, before the next customer arrives.
 @export var max_customer_wait: float = 7.0
-## How long the open door stays visible, in seconds.
+
 @export var door_open_time: float = 1.0
-## How long the customer takes to walk in. Walk plus bounce should stay at 2 seconds or less.
 @export var walk_time: float = 1.5
-## How long the bounce at the end of the walk lasts.
 @export var bounce_time: float = 0.4
-## How far behind its final spot the customer starts walking from.
 @export var walk_start_offset: Vector2 = Vector2(0, -150)
-## How small the customer starts, 0.85 = 85% of the final size.
 @export var zoom_start: float = 0.85
-## Seconds to wait after the last customer leaves before the shift ends.
 @export var end_shift_delay: float = 1.5
-## How high the cashier hops when a sale is made.
+
 @export var cashier_hop_height: float = 30.0
-## Where the "+amount" text starts, compared to the cashier (negative Y = above).
 @export var payout_text_offset: Vector2 = Vector2(0, -90)
-## How far the "+amount" text floats upward.
 @export var payout_text_rise: float = 80.0
-## How long the "+amount" text takes to float up and fade out, in seconds.
 @export var payout_text_time: float = 1.2
 
 ## Container for the cafe room.
@@ -93,6 +88,12 @@ var _cashier_base_scale: Vector2 = Vector2.ONE
 # Squash and hop animation of the cashier
 var _cashier_tween: Tween
 
+# Plays the cha-ching sound
+var _cash_player: AudioStreamPlayer
+
+# Layer holding the options screen while it is open
+var _options_layer: CanvasLayer
+
 # Waits between customers
 var _customer_timer: Timer
 # Closes the door again after door_open_time
@@ -108,6 +109,8 @@ func _ready() -> void:
 	if cashier:
 		_cashier_base_position = cashier.position
 		_cashier_base_scale = cashier.scale
+
+	_setup_cash_sound()
 
 	if CheeseInventory.stock.is_empty():
 		var demo_menu: Array[Dictionary] = [
@@ -137,6 +140,14 @@ func _ready() -> void:
 	_schedule_next_customer() # First customer also waits a random time
 	_update_day_ui()
 	_update_money_ui()
+
+
+## Creates the player for the cha-ching sound. Uses the SFX bus if there is one.
+func _setup_cash_sound() -> void:
+	_cash_player = AudioStreamPlayer.new()
+	_cash_player.stream = CASH_SOUND
+	_cash_player.bus = "SFX" if AudioServer.get_bus_index("SFX") != -1 else "Master"
+	add_child(_cash_player)
 
 
 ## Creates the timers for customer arrivals and the open door.
@@ -331,6 +342,7 @@ func _on_customer_left(customer: Node, reason: String) -> void:
 
 ## Cashier squeezes and hops once, and a green "+amount" floats up from it.
 func _play_cashier_reaction(payout: int) -> void:
+	_cash_player.play()
 	if cashier == null:
 		return
 	_squash_and_hop_cashier()
@@ -418,9 +430,21 @@ func _update_money_ui() -> void:
 	if money_counter:
 		money_counter.text = "%d" % CheeseInventory.money
 
-## Opens the options menu.
+## Opens the options menu on top of the cafe and pauses the day.
 func _on_options_pressed() -> void:
-	Options.open_from(get_tree().current_scene)
+	if is_instance_valid(_options_layer):
+		return
+
+	_options_layer = CanvasLayer.new()
+	_options_layer.layer = 100
+	_options_layer.process_mode = Node.PROCESS_MODE_ALWAYS # Keeps working while paused
+
+	var options_screen := OPTIONS_SCENE.instantiate()
+	options_screen.set("is_overlay", true) # Tells options to close itself instead of leaving
+	_options_layer.add_child(options_screen)
+	add_child(_options_layer)
+
+	get_tree().paused = true
 
 
 ## Returns to the main menu.

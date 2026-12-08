@@ -38,6 +38,26 @@ theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("3_2iy26")
 theme_override_font_sizes/font_size = 40
 
+[node name="sfx_slider" type="HSlider" parent="." unique_id=1959766048]
+layout_mode = 0
+offset_left = 384.0
+offset_top = 279.0
+offset_right = 846.0
+offset_bottom = 443.0
+max_value = 1.0
+step = 0.01
+value = 0.05
+
+[node name="sfx_label" type="Label" parent="." unique_id=2041379994]
+layout_mode = 0
+offset_left = 467.0
+offset_top = 396.0
+offset_right = 777.0
+offset_bottom = 485.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("3_2iy26")
+theme_override_font_sizes/font_size = 40
+
 [node name="back_button" type="TextureButton" parent="." unique_id=625961371]
 layout_mode = 0
 offset_left = 39.0
