@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://u40nsco1m7xa"
-path="res://.godot/imported/Chalk_Arrow_Projectiles-4.png-f9be3146005ad3bea6d4fd6323da0c3d.ctex"
+uid="uid://b70h172vbiiuw"
+path="res://.godot/imported/cursor_better.png-359f08f0f1656eb8959296c5ae8ad273.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/UI Chalk/Chalk_Arrow_Projectiles-4.png"
-dest_files=["res://.godot/imported/Chalk_Arrow_Projectiles-4.png-f9be3146005ad3bea6d4fd6323da0c3d.ctex"]
+source_file="res://assets/cursor_better.png"
+dest_files=["res://.godot/imported/cursor_better.png-359f08f0f1656eb8959296c5ae8ad273.ctex"]
 
 [params]
 

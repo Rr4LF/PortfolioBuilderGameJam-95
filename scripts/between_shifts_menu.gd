@@ -7,7 +7,7 @@ const CONFIRM_SOUND: AudioStream = preload("res://assets/sfx/confirm.wav")
 ## Name of the audio bus the sounds play on (must match the bus name in the Audio tab).
 const SFX_BUS := "SFX"
 
-@export var starting_energy: int = 30
+@export var starting_energy: int = 40
 @export var selected_font_size: int = 25
 @onready var day_label: Label = $day_label
 
