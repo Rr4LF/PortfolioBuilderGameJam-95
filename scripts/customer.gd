@@ -6,6 +6,10 @@ signal customer_served(customer: Node, cheese_id: String, payout: int, outcome: 
 ## Emitted when the customer leaves without buying cheese.
 signal customer_left(customer: Node, reason: String)
 
+const DIALOGUE_SOUND: AudioStream = preload("res://assets/sfx/dialogue_blip.wav")
+const CLICK_SOUND: AudioStream = preload("res://assets/sfx/click.wav")
+const SFX_BUS := "SFX"
+
 ## Default portrait used when no other texture is set.
 const DEFAULT_TEXTURE: Texture2D = preload("res://assets/customers/random_customer.png")
 
@@ -127,10 +131,12 @@ var _patience_fill: StyleBoxFlat
 
 # Current patience stage: 0 green, 1 yellow, 2 red (-1 before setup)
 var _patience_stage: int = -1
-# Button under the order text that turns the customer away
 var _reject_button: Button
-# Hides patience stage lines after stage_line_time
 var _dialogue_timer: Timer
+
+# Audio players for the reject click and the dialogue blip
+var _click_player: AudioStreamPlayer
+var _dialogue_player: AudioStreamPlayer
 
 
 ## Sets up the customer's portrait and order display.
@@ -138,6 +144,7 @@ func _ready() -> void:
 	if sprite and sprite.texture == null:
 		sprite.texture = DEFAULT_TEXTURE
 	_use_generated_face(true)
+	_create_audio_players()
 	_create_patience_bar()
 	_create_dialogue_timer()
 	_create_reject_button()
@@ -194,6 +201,19 @@ func setup(
 	_resolved = false
 	_update_patience_bar()
 	_refresh_ui()
+
+
+## Creates the players for the click and dialogue sounds, both on the SFX bus.
+func _create_audio_players() -> void:
+	_click_player = AudioStreamPlayer.new()
+	_click_player.stream = CLICK_SOUND
+	_click_player.bus = SFX_BUS
+	add_child(_click_player)
+
+	_dialogue_player = AudioStreamPlayer.new()
+	_dialogue_player.stream = DIALOGUE_SOUND
+	_dialogue_player.bus = SFX_BUS
+	add_child(_dialogue_player)
 
 
 ## Shows the random face or the single picture, never both.
@@ -407,6 +427,8 @@ func _handle_timeout() -> void:
 
 ## Turns the customer away when the player says they don't have the cheese.
 func _on_reject_pressed() -> void:
+	if _click_player:
+		_click_player.play()
 	if _resolved:
 		return
 	_resolved = true
@@ -416,13 +438,15 @@ func _on_reject_pressed() -> void:
 	_leave_after_delay()
 
 
-## Shows a dialogue line above the customer.
+## Shows a dialogue line above the customer and plays the dialogue blip.
 func _show_dialogue(text: String) -> void:
 	if _dialogue_timer:
 		_dialogue_timer.stop() # A new line cancels any pending hide
 	if dialogue_label:
 		dialogue_label.text = text
 		dialogue_label.show()
+		if _dialogue_player:
+			_dialogue_player.play()
 
 
 ## Updates the label with the customer's name and order.

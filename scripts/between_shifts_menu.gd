@@ -1,5 +1,12 @@
 extends Control
 
+const CLICK_SOUND: AudioStream = preload("res://assets/sfx/click.wav")
+const DESELECT_SOUND: AudioStream = preload("res://assets/sfx/deselect.wav")
+const CONFIRM_SOUND: AudioStream = preload("res://assets/sfx/confirm.wav")
+
+## Name of the audio bus the sounds play on (must match the bus name in the Audio tab).
+const SFX_BUS := "SFX"
+
 @export var starting_energy: int = 30
 @export var selected_font_size: int = 25
 @onready var day_label: Label = $day_label
@@ -7,16 +14,31 @@ extends Control
 # Remaining energy as the player picks or removes cheeses
 var total_energy: int = 20
 
+var _click_player: AudioStreamPlayer
+var _deselect_player: AudioStreamPlayer
+var _confirm_player: AudioStreamPlayer
+
+# Stops extra confirm presses from starting a second scene change
+var _confirming: bool = false
+
 ## Back button that leads back to main menu
 func _on_back_button_pressed() -> void:
 	print("back pressed")
 	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
 	
-## Saves the selected cheeses and starts the main cafe game
+## Saves the selected cheeses, plays the confirm sound, then starts the main cafe game
 func _on_confirm_pressed() -> void:
+	if _confirming:
+		return
+	_confirming = true
 	print("conifmr pressed")
 	CheeseInventory.set_stock(cheese_menu, selected_counts)
 	CheeseInventory.bank_remaining_energy(total_energy)
+
+	# Let the confirm sound finish before the scene (and this player) is removed
+	_confirm_player.play()
+	await _confirm_player.finished
+
 	get_tree().change_scene_to_file("res://scenes/game.tscn")
 
 const CHEESE_CARD_SCENE = preload("res://scenes/cheese_card.tscn")
@@ -103,6 +125,7 @@ var cheese_menu: Array[Dictionary] = [
 
 ## Initializes the menu when the scene loads
 func _ready() -> void:
+	_create_audio_players()
 	selected_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	total_energy = starting_energy + CheeseInventory.carried_energy
 	_update_energy_ui()
@@ -112,6 +135,23 @@ func _ready() -> void:
 	_setup_auto_hide_scrollbar()
 	card_scroll_container.gui_input.connect(_on_scroll_gui_input)
 	_update_selected_list()
+
+## Creates the players for the select, deselect and confirm sounds, all on the SFX bus.
+func _create_audio_players() -> void:
+	_click_player = AudioStreamPlayer.new()
+	_click_player.stream = CLICK_SOUND
+	_click_player.bus = SFX_BUS
+	add_child(_click_player)
+
+	_deselect_player = AudioStreamPlayer.new()
+	_deselect_player.stream = DESELECT_SOUND
+	_deselect_player.bus = SFX_BUS
+	add_child(_deselect_player)
+
+	_confirm_player = AudioStreamPlayer.new()
+	_confirm_player.stream = CONFIRM_SOUND
+	_confirm_player.bus = SFX_BUS
+	add_child(_confirm_player)
 
 ## Populates the between_shifts_menu with all available cheeses in the Dictionary
 func populate_menu() -> void:
@@ -149,6 +189,7 @@ func _on_card_selected(cheese_info: Dictionary) -> void:
 		
 	selected_counts[title] += 1 # Increment count for this specific cheese
 	total_energy -= cost # Deduct cheese cost from total energy
+	_click_player.play() # Only plays when the cheese was actually selected
 	
 	# Update both the card's count badge and the energy display
 	spawned_cards[title].set_count(selected_counts[title])
@@ -166,6 +207,7 @@ func _on_card_deselected(cheese_info: Dictionary) -> void:
 		
 	selected_counts[title] -= 1 # Decrement count for this specific cheese
 	total_energy += cost # Refund cheese cost back to total energy
+	_deselect_player.play() # Only plays when a cheese was actually removed
 	
 	# Update both the card's count badge and the energy display
 	spawned_cards[title].set_count(selected_counts[title])

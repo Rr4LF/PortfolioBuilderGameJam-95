@@ -1,5 +1,7 @@
 extends Control
 
+const CLICK_SOUND: AudioStream = preload("res://assets/sfx/click.wav")
+
 @export var default_music_volume: float = 0.05
 
 func _on_back_button_pressed() -> void:
@@ -22,7 +24,12 @@ func _on_back_button_pressed() -> void:
 var bus_index: int = 0
 var sfx_bus_index: int = -1
 
+# Plays click.wav when a slider is released
+var _click_player: AudioStreamPlayer
+
 func _ready() -> void:
+	_create_click_player()
+
 	bus_index = AudioServer.get_bus_index(bus_name)
 	if bus_index == -1:
 		bus_index = 0
@@ -34,8 +41,24 @@ func _ready() -> void:
 	_update_volume_ui(current_linear)
 
 	music_slider.value_changed.connect(_on_music_slider_value_changed)
+	music_slider.drag_ended.connect(_on_slider_drag_ended)
 
 	_setup_sfx_slider()
+
+## Creates the click sound player on the SFX bus.
+## Always processes so the click still plays while the cafe is paused.
+func _create_click_player() -> void:
+	_click_player = AudioStreamPlayer.new()
+	_click_player.stream = CLICK_SOUND
+	_click_player.bus = sfx_bus_name
+	_click_player.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(_click_player)
+
+## Plays the click when a slider is let go (also fires for a plain click).
+## Played on release so the SFX slider's click uses the new volume.
+func _on_slider_drag_ended(_value_changed: bool) -> void:
+	if _click_player:
+		_click_player.play()
 
 func _on_music_slider_value_changed(value: float) -> void:
 	if value <= 0.001:
@@ -67,6 +90,7 @@ func _setup_sfx_slider() -> void:
 	sfx_slider.value = sfx_linear
 	_update_sfx_ui(sfx_linear)
 	sfx_slider.value_changed.connect(_on_sfx_slider_value_changed)
+	sfx_slider.drag_ended.connect(_on_slider_drag_ended)
 
 ## Changes the sound effects volume, and mutes it at zero
 func _on_sfx_slider_value_changed(value: float) -> void:
