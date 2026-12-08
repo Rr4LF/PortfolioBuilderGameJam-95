@@ -13,6 +13,9 @@ const DEFAULT_CUSTOMER_FILE := "random_customer.png"
 ## Cha-ching sound played when a sale is made.
 const CASH_SOUND: AudioStream = preload("res://assets/sfx/cash_up2.wav")
 
+## Click sound played by the options and main menu buttons.
+const CLICK_SOUND: AudioStream = preload("res://assets/sfx/click.wav")
+
 ## Options screen, opened on top of the cafe.
 const OPTIONS_SCENE: PackedScene = preload("res://scenes/options.tscn")
 
@@ -82,6 +85,9 @@ var _customers_left_today: int = 0
 # True once the shift is ending, so it only happens once
 var _shift_ending: bool = false
 
+# True once the player has pressed the main menu button, so it only happens once
+var _leaving_to_menu: bool = false
+
 # Where the cashier normally sits, so the hop always returns to it
 var _cashier_base_position: Vector2 = Vector2.ZERO
 var _cashier_base_scale: Vector2 = Vector2.ONE
@@ -90,6 +96,9 @@ var _cashier_tween: Tween
 
 # Plays the cha-ching sound
 var _cash_player: AudioStreamPlayer
+
+# Plays the click sound for the options and main menu buttons
+var _click_player: AudioStreamPlayer
 
 # Layer holding the options screen while it is open
 var _options_layer: CanvasLayer
@@ -111,6 +120,7 @@ func _ready() -> void:
 		_cashier_base_scale = cashier.scale
 
 	_setup_cash_sound()
+	_setup_click_sound()
 
 	if CheeseInventory.stock.is_empty():
 		var demo_menu: Array[Dictionary] = [
@@ -148,6 +158,16 @@ func _setup_cash_sound() -> void:
 	_cash_player.stream = CASH_SOUND
 	_cash_player.bus = "SFX" if AudioServer.get_bus_index("SFX") != -1 else "Master"
 	add_child(_cash_player)
+
+
+## Creates the player for the button click sound. Uses the SFX bus if there is one.
+## Always processes so the click isn't cut off when the options screen pauses the game.
+func _setup_click_sound() -> void:
+	_click_player = AudioStreamPlayer.new()
+	_click_player.stream = CLICK_SOUND
+	_click_player.bus = "SFX" if AudioServer.get_bus_index("SFX") != -1 else "Master"
+	_click_player.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(_click_player)
 
 
 ## Creates the timers for customer arrivals and the open door.
@@ -432,8 +452,11 @@ func _update_money_ui() -> void:
 
 ## Opens the options menu on top of the cafe and pauses the day.
 func _on_options_pressed() -> void:
-	if is_instance_valid(_options_layer):
+	if is_instance_valid(_options_layer) or _leaving_to_menu:
 		return
+
+	# The click player always processes, so it keeps playing after the pause below
+	_click_player.play()
 
 	_options_layer = CanvasLayer.new()
 	_options_layer.layer = 100
@@ -449,6 +472,16 @@ func _on_options_pressed() -> void:
 
 ## Returns to the main menu.
 func _on_main_menu_pressed() -> void:
+	if _leaving_to_menu:
+		return
+	_leaving_to_menu = true
+	_shift_ending = true # Stops the shift from ending (and changing scene) while the click plays
+	_customer_timer.stop() # No new customers while the click plays
+
+	# Let the click finish before the scene (and this player) is removed
+	_click_player.play()
+	await _click_player.finished
+
 	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
 
 ## Ends today's shift.
